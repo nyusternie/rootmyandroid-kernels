@@ -1,3 +1,4 @@
-# Pinned 2026-12-23 (master tips, verified via gitiles +show JSON)
-aarch64-linux-android-4.9 6e0928fdce95f1666f9d07191a71cc5bb79414ef
-arm-linux-androideabi-4.9 1c510fd138c9dff76cf8237e3e2d12bda8afaa9d
+# Pinned 2026-12-23 — android11-d1-release branches (master of these
+# prebuilt repos is an EMPTY tree; binaries live on release branches).
+aarch64-linux-android-4.9 android11-d1-release 043dc0ad16a73e0e1973132d00fa6265ab4fa6ba
+arm-linux-androideabi-4.9 android11-d1-release 5ac02a0ba9f39591758bab4516dd0725747af0c3
