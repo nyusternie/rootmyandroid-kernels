@@ -28,6 +28,23 @@ docs/               the build book (feeds the public /kernels pages)
 work/               (gitignored) fetched sources + build output
 ```
 
+## THE RECIPE-ONLY LAW (owner order 2026-12-23, verbatim:
+**"WE ONLY USE RECIPES, NOTHING BY-HAND"**)
+
+Every change to build state — source-tree fixes, host provisioning,
+toolchain, config — ships as a TRACKED recipe artifact in this repo
+(a patch in `devices/<device>/patches/`, a script in `tools/`, a pin,
+a Dockerfile) and is applied by the pipeline, never by hand on a
+workdir or host. A hand-edit is a bug: if the build needs it, it
+exists as a recipe first. Enforcement is structural:
+- `tools/integrate.sh` auto-applies `devices/<device>/patches/*.patch`
+  (idempotent; drifted trees fail loudly instead of silently building)
+- `tools/container/host-setup-quasar.sh` provisions the build host
+  (swap, clone, image) — the host itself has no by-hand state
+- `work/` is gitignored and DISPOSABLE: `fetch.sh` + `integrate.sh`
+  must reproduce a working build tree from a clean checkout — the
+  reproducibility test after every recipe change
+
 ## GPL discipline
 
 Kernel sources: GPLv2 (with Android exceptions). KernelSU: **GPL-3.0**

@@ -45,4 +45,26 @@ if ! grep -q "path_umount" fs/namespace.c; then
   echo ">> feature needs the pre-5.9 backport (their doc documents the" >&2
   echo ">> recipe). Apply as a tracked patch in devices/$DEVICE/patches/." >&2
 fi
+# RECIPE-ONLY LAW (owner order 2026-12-23: "WE ONLY USE RECIPES,
+# NOTHING BY-HAND"): every source-tree change ships as a tracked
+# patch in devices/<device>/patches/ and is applied HERE, by this
+# script. A hand-edit on a workdir is a bug — if the build needs it,
+# it must exist as a patch first. Idempotent: applied patches are
+# detected, drifted trees fail loudly.
+PATCHES="$HERE/devices/$DEVICE/patches"
+if compgen -G "$PATCHES/*.patch" >/dev/null; then
+  for p in "$PATCHES"/*.patch; do
+    if git apply --check "$p" 2>/dev/null; then
+      git apply "$p"
+      echo ">> recipe patch applied: $(basename "$p")"
+    elif git apply --check --reverse "$p" 2>/dev/null; then
+      echo ">> recipe patch already applied: $(basename "$p") ✓"
+    else
+      echo "!! $(basename "$p") fits neither a clean nor a patched tree —" >&2
+      echo "!! the workdir drifted from the recipe. Refetch (fetch.sh) + rerun." >&2
+      exit 1
+    fi
+  done
+fi
+
 echo ">> integration staged. Build with build.sh $DEVICE"
