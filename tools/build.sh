@@ -34,6 +34,14 @@ done
 echo ">> config gate passed (KSU + kprobes present)"
 
 echo ">> building (this is the long stage — quasar is slow by design)"
+# Target = Image ONLY (vmlinux link + objcopy). The default `make` target
+# also sweeps modules + dtbs: (a) vendor modules stay stock on the device
+# (same source pin ⇒ same exported symbols; we ship no modules in v0.1.0 —
+# the CONFIG_INPUT_VD6281 park rationale); (b) dtbs is UNBUILDABLE from
+# this branch — qpr1 pruned qcom-base/ (the sm7250 base dts lives only on
+# the older android11-d1 branch — verified via Gitiles; the Phase-1.5
+# fetch is banked in the plan), and v0.1.0 packaging swaps ONLY the kernel
+# section of the stock boot.img, so the stock DTB is preserved anyway.
 make -j"${JOBS:-$(nproc)}" \
   HOSTCFLAGS="-fcommon" HOSTLDFLAGS="-fcommon" \
   ARCH=arm64 \
@@ -41,7 +49,8 @@ make -j"${JOBS:-$(nproc)}" \
   CLANG_TRIPLE=aarch64-linux-gnu- \
   CROSS_COMPILE=aarch64-linux-android- \
   CROSS_COMPILE_ARM32=arm-linux-androideabi- \
-  KCFLAGS="-w"
+  KCFLAGS="-w" \
+  Image
 
 [ -f arch/arm64/boot/Image ] || { echo "!! no Image produced" >&2; exit 1; }
 sha256sum .config | tee "$WORK/config.sha256"
