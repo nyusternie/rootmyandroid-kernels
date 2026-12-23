@@ -1,0 +1,37 @@
+diff --git a/drivers/devfreq/devfreq_trace.h b/drivers/devfreq/devfreq_trace.h
+index 8a204557..86280d41 100644
+--- a/drivers/devfreq/devfreq_trace.h
++++ b/drivers/devfreq/devfreq_trace.h
+@@ -9,7 +9,7 @@
+ #undef TRACE_SYSTEM
+ #define TRACE_SYSTEM devfreq
+ #undef TRACE_INCLUDE_PATH
+-#define TRACE_INCLUDE_PATH .
++#define TRACE_INCLUDE_PATH ../../drivers/devfreq
+ #undef TRACE_INCLUDE_FILE
+ #define TRACE_INCLUDE_FILE devfreq_trace
+ 
+diff --git a/drivers/devfreq/governor_bw_hwmon_trace.h b/drivers/devfreq/governor_bw_hwmon_trace.h
+index 678f3e52..c5b0728d 100644
+--- a/drivers/devfreq/governor_bw_hwmon_trace.h
++++ b/drivers/devfreq/governor_bw_hwmon_trace.h
+@@ -75,6 +75,6 @@ TRACE_EVENT(bw_hwmon_update,
+ 
+ /* This part must be outside protection */
+ #undef TRACE_INCLUDE_PATH
+-#define TRACE_INCLUDE_PATH .
++#define TRACE_INCLUDE_PATH ../../drivers/devfreq
+ #define TRACE_INCLUDE_FILE governor_bw_hwmon_trace
+ #include <trace/define_trace.h>
+diff --git a/drivers/devfreq/governor_memlat_trace.h b/drivers/devfreq/governor_memlat_trace.h
+index 99517b15..9fd4c980 100644
+--- a/drivers/devfreq/governor_memlat_trace.h
++++ b/drivers/devfreq/governor_memlat_trace.h
+@@ -88,6 +88,6 @@ TRACE_EVENT(memlat_dev_update,
+ 
+ /* This part must be outside protection */
+ #undef TRACE_INCLUDE_PATH
+-#define TRACE_INCLUDE_PATH .
++#define TRACE_INCLUDE_PATH ../../drivers/devfreq
+ #define TRACE_INCLUDE_FILE governor_memlat_trace
+ #include <trace/define_trace.h>
