@@ -1,7 +1,11 @@
-# devices/redfin/config/ksu.fragment — merged over the defconfig by
-# build.sh. The KernelSU non-GKI recipe (their integration guide,
-# verified 2026-12-23): kprobe method first, CONFIG_KSU=y always.
 CONFIG_KPROBES=y
 CONFIG_HAVE_KPROBES=y
 CONFIG_KPROBE_EVENTS=y
 CONFIG_KSU=y
+# Bring-up simplification (re-harden after first boot): the redbull
+# defconfig requests LTO_CLANG + CFI_CLANG + SHADOW_CALL_STACK — Google's
+# hardening, but they add linker/toolchain constraints to the first
+# boot. Boot first; re-enable per the plan's hardening pass.
+CONFIG_LTO_CLANG=n
+CONFIG_CFI_CLANG=n
+CONFIG_SHADOW_CALL_STACK=n

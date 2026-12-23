@@ -19,9 +19,10 @@ cd "$WORK/src"
 
 # defconfig + our fragment (fragment wins — kprobe + CONFIG_KSU).
 echo ">> defconfig: $DEFCONFIG + ksu.fragment"
-ARCH=arm64 scripts/kconfig/merge_config.sh arch/arm64/configs/"$DEFCONFIG" "$FRAG" 2>/dev/null \
+ARCH=arm64 CC=clang CLANG_TRIPLE=aarch64-linux-gnu- \
+  scripts/kconfig/merge_config.sh arch/arm64/configs/"$DEFCONFIG" "$FRAG" \
   || { echo "!! merge_config failed — check the defconfig name" >&2; exit 1; }
-ARCH=arm64 make olddefconfig -s
+ARCH=arm64 CC=clang CLANG_TRIPLE=aarch64-linux-gnu- make olddefconfig -s
 
 # FAIL-FAST GATE: the fragment must have survived the merge. A silent
 # drop of CONFIG_KSU builds a rootless "custom kernel" — worse than
@@ -39,7 +40,7 @@ make -j"${JOBS:-$(nproc)}" \
   CLANG_TRIPLE=aarch64-linux-gnu- \
   CROSS_COMPILE=aarch64-linux-android- \
   CROSS_COMPILE_ARM32=arm-linux-androideabi- \
-  KCFLAGS="-w" 2>&1 | tail -5
+  KCFLAGS="-w"
 
 [ -f arch/arm64/boot/Image ] || { echo "!! no Image produced" >&2; exit 1; }
 sha256sum .config | tee "$WORK/config.sha256"
