@@ -1,0 +1,7 @@
+# devices/redfin/config/ksu.fragment — merged over the defconfig by
+# build.sh. The KernelSU non-GKI recipe (their integration guide,
+# verified 2026-12-23): kprobe method first, CONFIG_KSU=y always.
+CONFIG_KPROBES=y
+CONFIG_HAVE_KPROBES=y
+CONFIG_KPROBE_EVENTS=y
+CONFIG_KSU=y

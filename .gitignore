@@ -1,0 +1,9 @@
+# KernelSU v0.9.5 pin — see kernel-su/PIN.md
+WORK/
+work/
+out/
+*.img
+*.dtb
+Image
+vmlinux
+*.log

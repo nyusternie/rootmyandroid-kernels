@@ -1,0 +1,12 @@
+# devices/redfin/source.pin — fetched by tools/fetch.sh
+# The newest PUBLIC redfin kernel source (verified 2026-12-23: all
+# android-msm-redfin-4.19-android12+ branches 404; android11-qpr1 is
+# the newest). Tip pinned at fetch time. The running device kernel is
+# 4.19.278-g7b0944645172-ab10812814 (verified via uname -r on OUR
+# device 0C151FDD400648) — Google's current-era source for that line is
+# NOT public (commit 404s in kernel/msm); procurement of newer source
+# (Archive CDX for the dead developers.google.com/android/kernel zips)
+# is the plan §3 upgrade path and would REPIN this file deliberately.
+UPSTREAM_URL="https://android.googlesource.com/kernel/msm"
+UPSTREAM_BRANCH="android-msm-redfin-4.19-android11-qpr1"
+UPSTREAM_COMMIT="11b713bebad5f1b37b2a6e7454fc1dfaaf35ce0a"
