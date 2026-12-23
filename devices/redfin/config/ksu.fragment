@@ -9,3 +9,12 @@ CONFIG_KSU=y
 CONFIG_LTO_CLANG=n
 CONFIG_CFI_CLANG=n
 CONFIG_SHADOW_CALL_STACK=n
+
+# --- vendor-module parks (Image-build scope) -------------------------
+# The camera techpack is NOT in this tree (Google builds techpack-
+# dependent modules in their separate vendor-module universe).
+# CONFIG_INPUT_VD6281 is a loadable module the device keeps in its
+# vendor partition; our boot.img does not carry it and the stock
+# module loads against our Image. Parked per the recipe rationale;
+# do NOT set =y/=m without adding the techpack source.
+CONFIG_INPUT_VD6281=n
