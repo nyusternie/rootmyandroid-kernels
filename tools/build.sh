@@ -35,6 +35,7 @@ echo ">> config gate passed (KSU + kprobes present)"
 
 echo ">> building (this is the long stage — quasar is slow by design)"
 make -j"${JOBS:-$(nproc)}" \
+  HOSTCFLAGS="-fcommon" HOSTLDFLAGS="-fcommon" \
   ARCH=arm64 \
   CC=clang \
   CLANG_TRIPLE=aarch64-linux-gnu- \
