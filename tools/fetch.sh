@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tools/fetch.sh — stage 1 of the RMA-Kernels pipeline (plan §5).
+# tools/fetch.sh — stage 1 of the rootmyandroid-kernels pipeline (plan §5).
 # Fetches the PINNED upstream source into work/<device>/ (gitignored).
 # Never commits the tree; the pin lives in devices/<device>/source.pin.
 # Run on the build host (quasar) inside the build container or with its

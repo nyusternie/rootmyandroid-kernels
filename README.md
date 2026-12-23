@@ -1,4 +1,4 @@
-# RMA-Kernels — RootMyAndroid's maintained kernel recipes
+# rootmyandroid-kernels — RootMyAndroid's maintained kernel recipes
 
 The design of record lives in the admin repo:
 `rootmyandroid-admin/docs/KERNEL-PIPELINE-PLAN-2026-12-23.md`.
@@ -6,7 +6,7 @@ The owner rulings that shape this tree:
 
 1. **RECIPES ONLY — no binaries, no kernel trees in git** (owner order
    2026-12-23: "I WILL NOT STORE FULL BINARY FILES IN OUR REPO").
-   This repo carries the thin overlay: scripts, config fragments,
+   This repo (renamed from `rma-kernels` per the owner's family-consistency order 2026-12-23) carries the thin overlay: scripts, config fragments,
    patches, pins, manifests, build book. Sources are FETCHED into
    workdirs (never committed); artifacts ship via **GitHub Releases**
    (tag-linked, SHA256SUMS-attached — outside the git tree).
