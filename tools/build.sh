@@ -20,9 +20,19 @@ cd "$WORK/src"
 echo ">> defconfig: $DEFCONFIG + ksu.fragment"
 ARCH=arm64 scripts/kconfig/merge_config.sh arch/arm64/configs/"$DEFCONFIG" "$FRAG" 2>/dev/null \
   || { echo "!! merge_config failed — check the defconfig name" >&2; exit 1; }
+ARCH=arm64 make olddefconfig -s
+
+# FAIL-FAST GATE: the fragment must have survived the merge. A silent
+# drop of CONFIG_KSU builds a rootless "custom kernel" — worse than
+# no build at all.
+for sym in CONFIG_KSU CONFIG_KPROBES CONFIG_KPROBE_EVENTS; do
+  grep -q "^$sym=y" .config \
+    || { echo "!! $sym did not survive the config merge — aborting" >&2; exit 1; }
+done
+echo ">> config gate passed (KSU + kprobes present)"
 
 echo ">> building (this is the long stage — quasar is slow by design)"
-make -j"$(nproc)" \
+make -j"${JOBS:-$(nproc)}" \
   ARCH=arm64 \
   CROSS_COMPILE=aarch64-linux-android- \
   CROSS_COMPILE_ARM32=arm-linux-androideabi- \
