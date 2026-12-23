@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # tools/build.sh — stage 3: build the kernel (Image + dtb) in the
-# container, then record the .config hash (plan §5). GCC-first: the
-# 4.19-era msm kernels were GCC-built; the AOSP prebuilt
-# aarch64-linux-android-4.9 is the faithful toolchain (fetched by the
-# Dockerfile, commit-pinned). Clang probe is a later refinement.
+# container, then record the .config hash (plan §5). CLANG-first: the
+# public GCC-4.9 prebuilts lost their gcc driver to the clang-era prune
+# (see tools/container/Dockerfile), so we build with our kernel's own
+# era snapshot, clang-r377782c, with the GCC-4.9 prebuilts supplying
+# binutils — the exact shape Google built this kernel with.
 # Runs on quasar (slow vCPUs — overnight cadence is by design).
 set -euo pipefail
 
@@ -34,6 +35,8 @@ echo ">> config gate passed (KSU + kprobes present)"
 echo ">> building (this is the long stage — quasar is slow by design)"
 make -j"${JOBS:-$(nproc)}" \
   ARCH=arm64 \
+  CC=clang \
+  CLANG_TRIPLE=aarch64-linux-gnu- \
   CROSS_COMPILE=aarch64-linux-android- \
   CROSS_COMPILE_ARM32=arm-linux-androideabi- \
   KCFLAGS="-w" 2>&1 | tail -5
