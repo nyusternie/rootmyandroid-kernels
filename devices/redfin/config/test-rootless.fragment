@@ -14,3 +14,7 @@ CONFIG_KPROBE_EVENTS=n
 # The stock base carries CONFIG_TRIM_UNUSED_KSYMS=y + Google's INTERNAL
 # whitelist path (does not exist in our env — same as ksu.fragment):
 # CONFIG_TRIM_UNUSED_KSYMS is not set
+# And the LTO/CFI park rides here too (the stock base = FULL LTO; the
+# lld LTO link OOM-kills this host — same rationale as ksu.fragment):
+CONFIG_LTO_CLANG=n
+CONFIG_CFI_CLANG=n
