@@ -15,7 +15,10 @@ FRAG="${FRAGMENT:-$HERE/devices/$DEVICE/config/ksu.fragment}"
 DEFCONFIG="${2:-$(source "$HERE/devices/$DEVICE/source.pin" >/dev/null 2>&1; echo "$DEFCONFIG")}"
 
 cd "$WORK/src"
-[ -d KernelSU ] || { echo "!! run integrate.sh first" >&2; exit 1; }
+# The KSU-dir guard: mandatory for product builds, bypassed by the
+# ALLOW_ROOTLESS test class (the virgin-tree discriminator build).
+[ -d KernelSU ] || [ -n "${ALLOW_ROOTLESS:-}" ] \
+  || { echo "!! run integrate.sh first" >&2; exit 1; }
 
 # CLEAN-TREE GUARANTEE (paid for 2026-12-24, the build-5 4-minute
 # "rebuild"): make reuses objects across toolchain swaps when the
