@@ -32,8 +32,11 @@ make mrproper -s
 # logical end: the exact resolution the .278 stock kernel runs, minus
 # whatever the .269 tree lacks (olddefconfig reconciles). The fragment
 # rides on top (KSU + kprobe delta).
-BASE="$HERE/devices/$DEVICE/config/stock-base.cfg"
-if [ -f "$BASE" ]; then
+BASE="${BASE_CONFIG:-$HERE/devices/$DEVICE/config/stock-base.cfg}"
+if [ -n "${BASE_CONFIG:-}" ]; then
+  CFG_BASE="$BASE"
+  echo ">> config base: BASE_CONFIG=$BASE (forced)"
+elif [ -f "$BASE" ]; then
   CFG_BASE="$BASE"
   echo ">> config base: stock-base.cfg (the device's shipping config)"
 else
