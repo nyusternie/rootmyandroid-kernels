@@ -48,13 +48,25 @@ fi
 # later olddefconfig FAITHFULLY PRESERVES the drop (paid for 2026-12-24,
 # build-3 AND build-4 logs: "Value requested for CONFIG_LTO_CLANG not in
 # final .config"). One env prefix everywhere, no exceptions.
-echo ">> merging ksu.fragment over the base"
-ARCH=arm64 CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy STRIP=llvm-strip \
-  CLANG_TRIPLE=aarch64-linux-gnu- \
-  scripts/kconfig/merge_config.sh "$CFG_BASE" "$FRAG" \
+echo ">> merging ksu.fragment over the base (merge-only; resolution follows with the LLVM=1 vars on the make command line)"
+# 2026-12-24 ROOT FIX: this tree's OWN Makefile carries the LLVM toolchain
+# block (CC=clang LD=ld.lld AR=llvm-ar ... gated on `ifneq ($(LLVM),)`;
+# the else-branch = GNU ld-2.27 + the gcc wrapper). Makefile assignments
+# BEAT environment variables — so a merge_config env prefix could never
+# deliver lld to the kconfig probes: the internal make resolved every
+# probe under GNU ld ("Value requested for CONFIG_LTO_CLANG not in
+# final .config" ×3 builds) and olddefconfig then PRESERVED the drops.
+# The stock .278 is an LLVM=1 lld-linked build; both hung kernels were
+# else-branch GNU-ld links. THE TREE-NATIVE GATE IS THE FIX: -m merges
+# the text, then OUR make invocation carries LLVM=1 as a COMMAND-LINE
+# variable (command line beats Makefile assignments) so the probes
+# AND the link AND the compile all see the same tools.
+ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-android- \
+  scripts/kconfig/merge_config.sh -m "$CFG_BASE" "$FRAG" \
   || { echo "!! merge_config failed — check the base/fragment names" >&2; exit 1; }
-ARCH=arm64 CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy STRIP=llvm-strip \
-  CLANG_TRIPLE=aarch64-linux-gnu- make olddefconfig -s
+
+# resolve with the full LLVM toolchain visible to kconfig
+ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-android- make olddefconfig -s
 # ^ the toolchain vars MATTER here (paid for 2026-12-24): kconfig probes
 # $(LD)/$(CC) to set LD_IS_LLD/CC_IS_CLANG and their dependents — without
 # LD=ld.lld the resolver sees GNU ld and SILENTLY DROPS the whole LTO/
@@ -90,10 +102,7 @@ echo ">> building (this is the long stage — the build host is modest by design
 make -j"${JOBS:-$(nproc)}" \
   HOSTCFLAGS="-fcommon" HOSTLDFLAGS="-fcommon" \
   ARCH=arm64 \
-  CC=clang \
-  LD=ld.lld \
-  AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy STRIP=llvm-strip \
-  CLANG_TRIPLE=aarch64-linux-gnu- \
+  LLVM=1 \
   CROSS_COMPILE=aarch64-linux-android- \
   CROSS_COMPILE_ARM32=arm-linux-androideabi- \
   KCFLAGS="-w" \
