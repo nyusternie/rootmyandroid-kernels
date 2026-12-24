@@ -50,7 +50,6 @@ jobs:
             git checkout --orphan badges
             git rm -rq --cached . 2>/dev/null || true
           fi
-          cp coverage.svg .
           git add coverage.svg
           git commit -qm "coverage badge @ ${FETCH_HEAD_SHA}" || true
           git push origin badges
