@@ -20,3 +20,9 @@
 # boot-proof first — ALLOW_ROOTLESS on the virgin tree).
 CONFIG_LOCALVERSION="-g7b0944645172-ab10812814"
 # CONFIG_TRIM_UNUSED_KSYMS is not set
+# THE CONFIG-DIFF FIND (2026-12-24, post-build-27): our olddefconfig
+# resolution silently DROPPED the compat-vdso pair the stock carries
+# (the only semantic diff beyond our intentional knobs — 5 symbols
+# total). The compat vDSO maps in early boot; restore verbatim.
+CONFIG_COMPAT_VDSO=y
+CONFIG_GENERIC_COMPAT_VDSO=y
