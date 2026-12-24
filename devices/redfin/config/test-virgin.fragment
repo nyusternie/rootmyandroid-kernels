@@ -1,0 +1,4 @@
+# The virgin-tree rung: zero deltas EXCEPT this park (the full-LTO
+# vmlinux -r link OOMs the build host at 5.8G+4G — Error 137 twice).
+CONFIG_LTO_CLANG=n
+CONFIG_CFI_CLANG=n
