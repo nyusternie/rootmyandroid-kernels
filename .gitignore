@@ -7,3 +7,9 @@ out/
 Image
 vmlinux
 *.log
+
+# test artifacts (local + CI)
+__pycache__/
+.pytest_cache/
+coverage.xml
+.coverage
