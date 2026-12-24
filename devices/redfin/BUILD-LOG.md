@@ -8,7 +8,7 @@
   in the binary, kprobes on, LTO/CFI/SCS parked (bring-up).
   `uname` string: **4.19.110-dirty** — the qpr1 branch's Makefile
   sublevel is .110, NOT the running .278 (Google's release kernels
-  were built from newer, unpublished source; see plan §3).
+  were built from newer, unpublished source).
 - **Stock boot extracted** from the device itself (temporary TWRP
   boot, read-only dd; package.sh header documents the recipe + the
   exec-out stderr-truncation lesson). Rescue image = byte-exact.
@@ -24,7 +24,7 @@
 - **Debug ladder (next session, fastest-first)**: (a) pure
   redbull_defconfig build (no fragment, no KSU) → bisect back in;
   (b) if that fails, the .110 base can't boot this hardware → the
-  newer-source procurement (plan §3.2) becomes blocking; (c) cross-
+  newer-source procurement becomes blocking; (c) cross-
   check with the d1 branch build.
 - **Module note**: vendor .ko files carry .278 vermagic — they will
   not load on a .110 kernel regardless (bring-up = degraded

@@ -6,13 +6,10 @@
 Maintained, tested, turnkey kernel builds for Android devices the
 industry abandoned — KernelSU-integrated, security-patched past the
 vendor's last day. This repo carries the **recipes**: scripts, config
-fragments, patches, pins, manifests, and the build book. No binaries,
-no kernel trees in git — sources are fetched into workdirs, artifacts
-ship via GitHub Releases (tag-linked, SHA256SUMS-attached).
-
-The design of record lives in the admin repo:
-`rootmyandroid-admin/docs/KERNEL-PIPELINE-PLAN-2026-12-23.md`.
-The owner rulings that shape this tree:
+fragments, patches, pins, manifests, and the build book (`docs/`).
+No binaries, no kernel trees in git — sources are fetched into
+workdirs, artifacts ship via GitHub Releases (tag-linked,
+SHA256SUMS-attached).
 
 1. **RECIPES ONLY — no binaries, no kernel trees in git** (owner order
    2026-12-23: "I WILL NOT STORE FULL BINARY FILES IN OUR REPO").
@@ -65,7 +62,7 @@ workdir or host. A hand-edit is a bug: if the build needs it, it
 exists as a recipe first. Enforcement is structural:
 - `tools/integrate.sh` auto-applies `devices/<device>/patches/*.patch`
   (idempotent; drifted trees fail loudly instead of silently building)
-- `tools/container/host-setup-quasar.sh` provisions the build host
+- `tools/container/host-setup.sh` provisions the build host
   (swap, clone, image) — the host itself has no by-hand state
 - `work/` is gitignored and DISPOSABLE: `fetch.sh` + `integrate.sh`
   must reproduce a working build tree from a clean checkout — the

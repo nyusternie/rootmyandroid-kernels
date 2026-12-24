@@ -2,7 +2,7 @@
 # Ubuntu 24.04 + the Android-11-era RMA kernel build toolchain
 # (faithful to how Google actually built this kernel — CLANG, with the
 # GCC-4.9 prebuilts supplying binutils; old binaries = old instruction
-# baselines = safe even on QEMU-vCPU hosts like quasar).
+# baselines = safe even on modest virtualized hosts).
 # LESSON (2026-12-23): the master AND android11-d1-release branches of
 # the GCC-4.9 prebuilts are BINUTILS-ONLY trees — Google pruned the gcc
 # driver binary when the platform went clang-only. So the build is

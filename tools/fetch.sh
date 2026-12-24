@@ -2,7 +2,7 @@
 # tools/fetch.sh — stage 1 of the rootmyandroid-kernels pipeline (plan §5).
 # Fetches the PINNED upstream source into work/<device>/ (gitignored).
 # Never commits the tree; the pin lives in devices/<device>/source.pin.
-# Run on the build host (quasar) inside the build container or with its
+# Run on the build host inside the build container or with its
 # toolchain present. Idempotent: an existing fetch at the pinned commit
 # is reused.
 set -euo pipefail

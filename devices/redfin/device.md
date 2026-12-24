@@ -14,7 +14,7 @@ The per-device facts of record (all verified 2026-12-23 unless noted).
   our own Magisk flow; session records). Custom kernels flash via
   `fastboot flash boot`.
 - EOL: Google's last update + upstream 4.19.y EOL (final patch
-  4.19.325, 2024-12-05) = **fully orphaned** (plan §0.2).
+  4.19.325, 2024-12-05) = **fully orphaned** (the orphaned-kernel thesis this pipeline inherits).
 
 ## Build inputs
 
@@ -23,13 +23,13 @@ The per-device facts of record (all verified 2026-12-23 unless noted).
   non-gki one is ours). `CONFIG_MODULES=y` is already set; kprobes
   and CONFIG_KSU arrive via `config/ksu.fragment`.
 - **Source:** `source.pin` (newest PUBLIC branch; the running-line
-  source is not public — procurement path in plan §3).
+  source is not public — procurement is an open item — the running kernel's source commit is not public).
 - **Toolchain:** AOSP prebuilt `aarch64-linux-android-4.9` (GCC 4.9,
   the faithful 4.19-era toolchain) — fetched commit-pinned by the
   build container. Clang probe = later refinement.
 - **mkbootimg args:** extracted from `device/google/redbull-kernel`
   (public AOSP) or the stock boot.img of the matching factory image
-  at package time (stage 4, plan §5).
+  at package time (stage 4).
 
 ## Boot-image discipline
 

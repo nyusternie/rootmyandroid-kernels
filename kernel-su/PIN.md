@@ -16,4 +16,4 @@ for non-GKI devices… The last supported version is v0.9.5."
   feature (their doc) — tracked patch in `devices/redfin/patches/`
   when applied.
 - Security-relevant ksu0.9.5 commits MAY be cherry-picked (their
-  non-GKI lane is frozen, so this is manual triage — plan §7).
+  non-GKI lane is frozen, so this is manual triage).

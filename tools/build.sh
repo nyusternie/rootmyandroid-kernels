@@ -5,7 +5,7 @@
 # (see tools/container/Dockerfile), so we build with our kernel's own
 # era snapshot, clang-r377782c, with the GCC-4.9 prebuilts supplying
 # binutils — the exact shape Google built this kernel with.
-# Runs on quasar (slow vCPUs — overnight cadence is by design).
+# Runs on the build host (modest vCPUs — overnight cadence is by design).
 set -euo pipefail
 
 DEVICE="${1:?usage: build.sh <device>}"
@@ -33,7 +33,7 @@ for sym in CONFIG_KSU CONFIG_KPROBES CONFIG_KPROBE_EVENTS; do
 done
 echo ">> config gate passed (KSU + kprobes present)"
 
-echo ">> building (this is the long stage — quasar is slow by design)"
+echo ">> building (this is the long stage — the build host is modest by design)"
 # Target = Image ONLY (vmlinux link + objcopy). The default `make` target
 # also sweeps modules + dtbs: (a) vendor modules stay stock on the device
 # (same source pin ⇒ same exported symbols; we ship no modules in v0.1.0 —
