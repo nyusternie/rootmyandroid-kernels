@@ -28,3 +28,23 @@ CONFIG_CFI_CLANG=n
 # path that does not exist in our build env — a trimmed build would
 # fail outright. Untrimmed = a symbol superset; harmless.
 # CONFIG_TRIM_UNUSED_KSYMS is not set
+
+# --- the orphaned-device inline set (2026-12-24 — THE frozen-logo solve) --
+# The stock kernel ships its USB controller + display as VENDOR MODULES
+# (DWC3/QCOM glue/msm glue/ssphy =m, DRM_MSM =m) loaded from the vendor
+# partitions — built for 4.19.278 vermagic, UNLOADABLE on any kernel we
+# build (vermagic mismatch, by design). Result: every custom kernel
+# boots ALIVE but headless + USB-less — adb and display both dead,
+# looking exactly like a frozen hang (attempts 1-5 were all this).
+# An orphaned-device kernel must INLINE the boot-critical drivers:
+CONFIG_USB_DWC3=y
+CONFIG_USB_DWC3_QCOM=y
+CONFIG_USB_DWC3_MSM=y
+CONFIG_USB_DWC3_OF_SIMPLE=y
+CONFIG_USB_MSM_SSPHY_QMP=y
+# Display follows in its own pass (DRM_MSM + the panel chain) — adb
+# first: the eyes. The gadget core + ffs + configfs are already built-in
+# in the stock config (=y).
+# v0.2 doctrine note: the REST of the vendor module set (wifi, touch,
+# audio, sensors) ships as OUR rebuilt modules — kernel + modules as a
+# matched set; the vendor's .278 modules are never loadable again.
