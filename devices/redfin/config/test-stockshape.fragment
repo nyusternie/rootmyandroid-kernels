@@ -26,3 +26,11 @@ CONFIG_LOCALVERSION="-g7b0944645172-ab10812814"
 # total). The compat vDSO maps in early boot; restore verbatim.
 CONFIG_COMPAT_VDSO=y
 CONFIG_GENERIC_COMPAT_VDSO=y
+# THE MUTE-ORACLE FIND (2026-12-24): the stock config ships
+# "# CONFIG_SERIAL_AMBA_PL011 is not set" — the QCOM device's console
+# is the msm-geni UART, so the pl011 (the virt machine's ONLY uart)
+# driver is absent from every kernel we build = the oracle has been
+# SILENT BY CONFIG (the stock runs alive-and-silent; ours panic
+# silently). pl011 = a diagnostic knob for the oracle (the shippable
+# kernel reverts to the stock shape verbatim).
+CONFIG_SERIAL_AMBA_PL011=y
