@@ -1,0 +1,22 @@
+# THE GUARD-PROBE RUNG (2026-12-24, the handle_bad_stack find): the
+# QEMU-virt oracle (qemu-system-aarch64 -M virt + in_asm traces) caught
+# OUR kernel panicking via handle_bad_stack (the arm64 stack-guard
+# exception handler: kernel-stack or SHADOW-CALL-STACK guard page hit)
+# ~80x earlier in boot than the stock (which runs deep into PSCI
+# secondary bringup under the identical oracle). Both known-good builds
+# (stock + the community kernel) run FULL-LTO + CFI + SCS + VMAP; every
+# ThinLTO build of ours = dead. THIS rung keeps ThinLTO + no-CFI (the
+# cheap host-fit shape) but turns the guard machinery OFF — VMAP_STACK
+# and SHADOW_CALL_STACK — to isolate whether the guard REGION LAYOUT
+# under ThinLTO is the killer or whether the panic just moves.
+# Boot-diagnostic rung only: a booting guard-less kernel is NOT
+# shippable (guards = security hardening); if this boots, the fix is
+# the SCS/VMAP init under our link shape, not living without guards.
+CONFIG_THINLTO=y
+# CONFIG_CFI is not set
+# CONFIG_CFI_PERMISSIVE is not set
+# CONFIG_CFI_CLANG is not set
+# CONFIG_VMAP_STACK is not set
+# CONFIG_SHADOW_CALL_STACK is not set
+CONFIG_LOCALVERSION="-g7b0944645172-ab10812814"
+# CONFIG_RANDOMIZE_BASE is not set
