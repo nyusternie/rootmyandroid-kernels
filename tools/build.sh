@@ -38,6 +38,10 @@ make mrproper -s
 BASE="${BASE_CONFIG:-$HERE/devices/$DEVICE/config/stock-base.cfg}"
 if [ -n "${BASE_CONFIG:-}" ]; then
   CFG_BASE="$BASE"
+  # bare names live in the device config dir (merge_config resolves
+  # against the src-tree CWD, not the repo root — paid for 2026-12-24,
+  # build-23 first launch)
+  [ -f "$CFG_BASE" ] || CFG_BASE="$HERE/devices/$DEVICE/config/$BASE"
   echo ">> config base: BASE_CONFIG=$BASE (forced)"
 elif [ -f "$BASE" ]; then
   CFG_BASE="$BASE"
