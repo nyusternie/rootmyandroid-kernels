@@ -11,3 +11,6 @@
 CONFIG_KSU=n
 CONFIG_KPROBES=n
 CONFIG_KPROBE_EVENTS=n
+# The stock base carries CONFIG_TRIM_UNUSED_KSYMS=y + Google's INTERNAL
+# whitelist path (does not exist in our env — same as ksu.fragment):
+# CONFIG_TRIM_UNUSED_KSYMS is not set
