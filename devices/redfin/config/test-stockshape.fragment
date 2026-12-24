@@ -1,0 +1,22 @@
+# THE STOCK-SHAPE RUNG (2026-12-24, post-host-theory): the VM A/B
+# (build-26) proved the build host INNOCENT — the identical recipe on
+# native silicon produced the identical early-boot death (the virt
+# traces diff empty). The failure is DETERMINISTIC IN THE RECIPE.
+# Re-reading the community's build.py: their base is NOT the tree's
+# build.config.redbull.no-cfi (ThinLTO+no-CFI — that was my
+# construction); their base = configs/redfin-stock.config — the stock
+# config VERBATIM: FULL-LTO + CFI + SCS + VMAP + KASLR (their checked
+# file: "# CONFIG_THINLTO is not set", "CONFIG_LTO_CLANG=y",
+# "CONFIG_CFI_CLANG=y"). Every memory-fitting detour we ever shipped
+# (no-LTO, ThinLTO+CFI, ThinLTO+no-CFI) = deterministic pre-console
+# death on the phone AND in the virt oracle (moving sites:
+# handle_bad_stack, el1_ia in kaslr_early_init). The only shape that
+# has ever booted on this device — the stock's own — is the one our
+# builds never completed: the full-LTO link OOM'd every attempt
+# (quasar 5.8G+4G; now +16G swap = 20G virtual for the link).
+# THIS RUNG: stock-base.cfg (the phone's own shipping config, 5,991
+# lines) + ONLY the vermagic trick + the TRIM disable (the stock's
+# TRIM whitelist path is Google-internal). NO KSU, NO patches (the
+# boot-proof first — ALLOW_ROOTLESS on the virgin tree).
+CONFIG_LOCALVERSION="-g7b0944645172-ab10812814"
+# CONFIG_TRIM_UNUSED_KSYMS is not set
