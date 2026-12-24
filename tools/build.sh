@@ -18,8 +18,15 @@ cd "$WORK/src"
 [ -d KernelSU ] || { echo "!! run integrate.sh first" >&2; exit 1; }
 
 # defconfig + our fragment (fragment wins — kprobe + CONFIG_KSU).
+# FULL toolchain env on the merge line too: merge_config.sh runs its own
+# internal make to resolve the merged text — if that resolution sees
+# GNU ld, it writes "# CONFIG_LTO_CLANG is not set" into .config and every
+# later olddefconfig FAITHFULLY PRESERVES the drop (paid for 2026-12-24,
+# build-3 AND build-4 logs: "Value requested for CONFIG_LTO_CLANG not in
+# final .config"). One env prefix everywhere, no exceptions.
 echo ">> defconfig: $DEFCONFIG + ksu.fragment"
-ARCH=arm64 CC=clang CLANG_TRIPLE=aarch64-linux-gnu- \
+ARCH=arm64 CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy STRIP=llvm-strip \
+  CLANG_TRIPLE=aarch64-linux-gnu- \
   scripts/kconfig/merge_config.sh arch/arm64/configs/"$DEFCONFIG" "$FRAG" \
   || { echo "!! merge_config failed — check the defconfig name" >&2; exit 1; }
 ARCH=arm64 CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy STRIP=llvm-strip \
