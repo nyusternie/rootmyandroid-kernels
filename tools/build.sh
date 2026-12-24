@@ -76,12 +76,18 @@ ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-android- make olddefconfig -s
 
 # FAIL-FAST GATE: the fragment must have survived the merge. A silent
 # drop of CONFIG_KSU builds a rootless "custom kernel" — worse than
-# no build at all.
-for sym in CONFIG_KSU CONFIG_KPROBES CONFIG_KPROBE_EVENTS; do
-  grep -q "^$sym=y" .config \
-    || { echo "!! $sym did not survive the config merge — aborting" >&2; exit 1; }
-done
-echo ">> config gate passed (KSU + kprobes present)"
+# no build at all. ALLOW_ROOTLESS=1 unlocks the bisect rung (a
+# deliberately KSU-less build to split "KSU vs everything else" —
+# the 2026-12-24 hang-ladder rung; never ship an ALLOW_ROOTLESS build).
+if [ -n "${ALLOW_ROOTLESS:-}" ]; then
+  echo ">> ALLOW_ROOTLESS=1 — the KSU gate is SKIPPED for this test rung"
+else
+  for sym in CONFIG_KSU CONFIG_KPROBES CONFIG_KPROBE_EVENTS; do
+    grep -q "^$sym=y" .config \
+      || { echo "!! $sym did not survive the config merge — aborting" >&2; exit 1; }
+  done
+  echo ">> config gate passed (KSU + kprobes present)"
+fi
 
 echo ">> building (this is the long stage — the build host is modest by design)"
 # Target = Image ONLY (vmlinux link + objcopy). The default `make` target

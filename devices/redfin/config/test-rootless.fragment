@@ -1,0 +1,13 @@
+# THE ROOTLESS BISECT RUNG (2026-12-24, the hang ladder): three built
+# kernels (qpr1+clang10+GNUld, .269+clang10+GNUld, .269+clang12+lld+
+# stock-config) ALL freeze at the Google logo with zero USB — same
+# early death across every source era, toolchain, linker, and
+# compression flavor. The remaining shared deltas: KernelSU's kprobe
+# registration (fires at the FIRST execve — a crash there freezes
+# boot at exactly the observed point; stock runs with KPROBES OFF —
+# this delta is ours) and the unmatched UP1A dtbo. This fragment
+# compiles KSU OUT and returns kprobes to the stock HAVE-only shape.
+# Built with ALLOW_ROOTLESS=1; paired with test-rootless, NEVER ship it.
+CONFIG_KSU=n
+CONFIG_KPROBES=n
+CONFIG_KPROBE_EVENTS=n
