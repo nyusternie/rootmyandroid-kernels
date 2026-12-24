@@ -22,7 +22,14 @@ echo ">> defconfig: $DEFCONFIG + ksu.fragment"
 ARCH=arm64 CC=clang CLANG_TRIPLE=aarch64-linux-gnu- \
   scripts/kconfig/merge_config.sh arch/arm64/configs/"$DEFCONFIG" "$FRAG" \
   || { echo "!! merge_config failed — check the defconfig name" >&2; exit 1; }
-ARCH=arm64 CC=clang CLANG_TRIPLE=aarch64-linux-gnu- make olddefconfig -s
+ARCH=arm64 CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy STRIP=llvm-strip \
+  CLANG_TRIPLE=aarch64-linux-gnu- make olddefconfig -s
+# ^ the toolchain vars MATTER here (paid for 2026-12-24): kconfig probes
+# $(LD)/$(CC) to set LD_IS_LLD/CC_IS_CLANG and their dependents — without
+# LD=ld.lld the resolver sees GNU ld and SILENTLY DROPS the whole LTO/
+# CFI family ("Value requested for CONFIG_LTO_CLANG not in final
+# .config"), building a wrong-shape kernel with a clear log line nobody
+# reads. The config step and the build step must see the same tools.
 
 # FAIL-FAST GATE: the fragment must have survived the merge. A silent
 # drop of CONFIG_KSU builds a rootless "custom kernel" — worse than
