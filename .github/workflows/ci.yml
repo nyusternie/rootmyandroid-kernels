@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', '.github/workflows/ci.yml']
+  pull_request:
+    paths-ignore: ['**.md', 'docs/**', '.github/workflows/ci.yml']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell syntax gate (every recipe script)
+        run: |
+          fail=0
+          while IFS= read -r f; do
+            bash -n "$f" || { echo "::error file=$f::syntax"; fail=1; }
+          done < <(find tools devices -name '*.sh' -type f)
+          exit $fail
+      - name: Python compile gate (every tool)
+        run: python3 -m py_compile tools/*.py tests/*.py
+      - name: Unit tests (the composer — ground truth = the live stock image)
+        run: |
+          python3 -m pip install --quiet pytest pytest-cov
+          python3 -m pytest tests/ -q --cov=tools --cov-report=xml \
+            --cov-report=term
+      - name: Upload coverage
+        uses: codecov/codecov-action@v4
+        with:
+          files: coverage.xml
+        continue-on-error: true  # the badge is a target, not a gate
