@@ -7,11 +7,18 @@ on:
   pull_request:
     paths-ignore: ['**.md', 'docs/**', '.github/workflows/ci.yml']
 
+permissions:
+  contents: write   # the self-hosted coverage badge push (badges branch)
+
 jobs:
   test:
-    runs-on: kernels-host   # self-hosted (apecsdev VM); GitHub-hosted
-                           # compute is account-billing-locked — see
-                           # the 51472471437 receipts (2026-12-23)
+    runs-on: kernels-host   # self-hosted (apecsdev VM). GitHub-hosted
+                           # compute is account-billing-locked — run
+                           # 51472471437 receipts (2026-12-23). Codecov's
+                           # tokenless flow is ALSO rejected from
+                           # self-hosted runners, so the coverage badge
+                           # is self-hosted too (tools/coverage-badge.py
+                           # -> the `badges` branch -> README raw URL).
     steps:
       - uses: actions/checkout@v4
       - name: Shell syntax gate (every recipe script)
@@ -29,10 +36,23 @@ jobs:
           /tmp/kernels-ci-venv/bin/pip install --quiet pytest pytest-cov
           /tmp/kernels-ci-venv/bin/python -m pytest tests/ -q \
             --cov=tools --cov-report=xml --cov-report=term
-      - name: Upload coverage
-        uses: codecov/codecov-action@v4
-        with:
-          files: coverage.xml
-          token: ${{ secrets.CODECOV_TOKEN }}   # tokenless REJECTED from
-          slug: nyusternie/rootmyandroid-kernels # self-hosted runners
-        continue-on-error: true  # the badge is a target, not a gate
+      - name: Render + publish the coverage badge (self-hosted)
+        run: |
+          python3 tools/coverage-badge.py coverage.xml coverage.svg
+          git config user.name  "ci"
+          git config user.email "ci@localhost"
+          FETCH_HEAD_SHA="$(git rev-parse HEAD)"
+          git remote set-url origin \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/nyusternie/rootmyandroid-kernels.git"
+          if git fetch origin badges; then
+            git checkout badges
+          else
+            git checkout --orphan badges
+            git rm -rq --cached . 2>/dev/null || true
+          fi
+          cp coverage.svg .
+          git add coverage.svg
+          git commit -qm "coverage badge @ ${FETCH_HEAD_SHA}" || true
+          git push origin badges
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,7 +1,7 @@
 # Root My Android's Kernel Recipes
 
 [![CI](https://github.com/nyusternie/rootmyandroid-kernels/actions/workflows/ci.yml/badge.svg)](https://github.com/nyusternie/rootmyandroid-kernels/actions/workflows/ci.yml)
-[![codecov](https://codecov.io/gh/nyusternie/rootmyandroid-kernels/graph/badge.svg)](https://codecov.io/gh/nyusternie/rootmyandroid-kernels)
+[![coverage](https://raw.githubusercontent.com/nyusternie/rootmyandroid-kernels/badges/coverage.svg)](https://github.com/nyusternie/rootmyandroid-kernels/blob/main/tests/)
 
 Maintained, tested, turnkey kernel builds for Android devices the
 industry abandoned — KernelSU-integrated, security-patched past the
