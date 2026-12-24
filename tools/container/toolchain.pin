@@ -2,3 +2,9 @@
 # prebuilt repos is an EMPTY tree; binaries live on release branches).
 aarch64-linux-android-4.9 android11-d1-release 043dc0ad16a73e0e1973132d00fa6265ab4fa6ba
 arm-linux-androideabi-4.9 android11-d1-release 5ac02a0ba9f39591758bab4516dd0725747af0c3
+clang-r416183 llvm-r416183 17820b0a70527ef1cd46fe7fb12451b3816a0246
+# ^ re-pinned 2026-12-24: the android13-qpr3 branch's own build.config
+# pins r416183b (clang 12.0.5 + LLD 12.0.5); the stock .278 kernel's
+# banner + config (LD_IS_LLD/RELR) verified the same. r416183b = the
+# respin of this r416183 snapshot (same release family). The qpr1-era
+# r377782c pin (clang 10 + GNU ld 2.27) produced BOTH hung kernels.

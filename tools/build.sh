@@ -43,10 +43,18 @@ echo ">> building (this is the long stage — the build host is modest by design
 # now: qcom-base is present in the android13-qpr3 tree) is the follow-up
 # stage if the kernel-only flash fails — it becomes a tracked recipe
 # (mkdtboimg compose) when it fires.
+# LINKER = lld (the 2026-12-24 toolchain re-pin: the stock .278 kernel
+# is LLD-12-linked — CONFIG_LD_IS_LLD=y + CONFIG_RELR=y in its shipping
+# config — and the branch's own build.config pins r416183b/LLVM=1.
+# The explicit tool vars = the LLVM=1 equivalent for raw 4.19 make;
+# CROSS_COMPILE stays for GAS (-fno-integrated-as) from the 4.9 binutils,
+# matching Google's own build (prebuilts/gas).
 make -j"${JOBS:-$(nproc)}" \
   HOSTCFLAGS="-fcommon" HOSTLDFLAGS="-fcommon" \
   ARCH=arm64 \
   CC=clang \
+  LD=ld.lld \
+  AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy STRIP=llvm-strip \
   CLANG_TRIPLE=aarch64-linux-gnu- \
   CROSS_COMPILE=aarch64-linux-android- \
   CROSS_COMPILE_ARM32=arm-linux-androideabi- \

@@ -2,13 +2,15 @@ CONFIG_KPROBES=y
 CONFIG_HAVE_KPROBES=y
 CONFIG_KPROBE_EVENTS=y
 CONFIG_KSU=y
-# Bring-up simplification (re-harden after first boot): the redbull
-# defconfig requests LTO_CLANG + CFI_CLANG + SHADOW_CALL_STACK — Google's
-# hardening, but they add linker/toolchain constraints to the first
-# boot. Boot first; re-enable per the plan's hardening pass.
-CONFIG_LTO_CLANG=n
-CONFIG_CFI_CLANG=n
-CONFIG_SHADOW_CALL_STACK=n
+# 2026-12-24 UN-PARK: the LTO_CLANG/CFI_CLANG/SHADOW_CALL_STACK=n parks
+# (bring-up simplification) are REMOVED — the stock .278 ships with all
+# three ON, and the attempt-1/2 hangs exonerated the era theory in favor
+# of the toolchain one (GNU-ld-2.27 links vs the stock's LLD-12; the
+# parks existed because old ld couldn't link LTO). With clang-r416183
+# + ld.lld the defconfig's =y values stand untouched — the stock shape.
+CONFIG_LTO_CLANG=y
+CONFIG_CFI_CLANG=y
+CONFIG_SHADOW_CALL_STACK=y
 
 # --- vendor-module parks (Image-build scope) -------------------------
 # The camera techpack is NOT in this tree (Google builds techpack-
