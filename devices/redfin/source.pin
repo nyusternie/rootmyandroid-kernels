@@ -13,6 +13,7 @@
 # (4.19.278-g7b0944645172) is 9 sublevels ahead of this pin and its
 # exact commit remains unpublished (NOT_FOUND on kernel/msm) — .269 is
 # the closest public source that exists.
-REPO=https://android.googlesource.com/kernel/msm
-BRANCH=android-msm-redbull-4.19-android13-qpr3
-EXPECTED_SUBLEVEL=269
+UPSTREAM_URL=https://android.googlesource.com/kernel/msm
+UPSTREAM_BRANCH=android-msm-redbull-4.19-android13-qpr3
+UPSTREAM_COMMIT=8728c337137c5735ede5aabe125dc60c17e8e8f6
+DEFCONFIG=redbull_defconfig

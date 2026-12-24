@@ -33,12 +33,14 @@
 # fell back to the bootloader within ~2 min (18d1:4ee0); no adb/USB.
 # The 4.19.110 base (qpr1 branch) vs the stock .278 source gap is the
 # prime suspect (the running kernel's source commit is not public —
-# the plan §3 gap). Debug ladder for the next session, fastest first:
+# the plan §3 gap). Debug ladder:
 #   (a) pure redbull_defconfig build (NO ksu.fragment, NO KSU) → if
 #       that boots, bisect KSU then the fragment back in;
-#   (b) if (a) fails: the .110 base itself cannot boot this device
-#       class → the newer-source procurement (plan §3.2) becomes the
-#       blocking priority;
+#   (b) SUPERSEDED 2026-12-24 by the re-pin: the board-name search
+#       found android-msm-redbull-4.19-android13-qpr3 (4.19.269, the
+#       closest public source to the stock .278) — the era-matched
+#       rebuild IS this fix; flash attempt #2 = the .269 kernel with
+#       the stock ramdisk + stock DTBO, one variable at a time;
 #   (c) the d1 branch (older, has qcom-base) as a cross-check build.
 set -euo pipefail
 DEVICE="${1:-redfin}"

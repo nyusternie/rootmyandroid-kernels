@@ -12,7 +12,7 @@ DEVICE="${1:?usage: build.sh <device>}"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$HERE/work/$DEVICE"
 FRAG="$HERE/devices/$DEVICE/config/ksu.fragment"
-DEFCONFIG="${2:-$(source "$HERE/devices/$DEVICE/source.pin" >/dev/null 2>&1; echo defconfig)}"
+DEFCONFIG="${2:-$(source "$HERE/devices/$DEVICE/source.pin" >/dev/null 2>&1; echo "$DEFCONFIG")}"
 
 cd "$WORK/src"
 [ -d KernelSU ] || { echo "!! run integrate.sh first" >&2; exit 1; }
@@ -35,13 +35,14 @@ echo ">> config gate passed (KSU + kprobes present)"
 
 echo ">> building (this is the long stage — the build host is modest by design)"
 # Target = Image ONLY (vmlinux link + objcopy). The default `make` target
-# also sweeps modules + dtbs: (a) vendor modules stay stock on the device
+# also sweeps modules + dtbs: vendor modules stay stock on the device
 # (same source pin ⇒ same exported symbols; we ship no modules in v0.1.0 —
-# the CONFIG_INPUT_VD6281 park rationale); (b) dtbs is UNBUILDABLE from
-# this branch — qpr1 pruned qcom-base/ (the sm7250 base dts lives only on
-# the older android11-d1 branch — verified via Gitiles; the Phase-1.5
-# fetch is banked in the plan), and v0.1.0 packaging swaps ONLY the kernel
-# section of the stock boot.img, so the stock DTB is preserved anyway.
+# the CONFIG_INPUT_VD6281 park rationale). Flash attempt #2 (the .269
+# re-pin) swaps ONLY the kernel section of the stock boot.img — one
+# variable at a time, the stock DTBO stays. The MATCHED dtbo (buildable
+# now: qcom-base is present in the android13-qpr3 tree) is the follow-up
+# stage if the kernel-only flash fails — it becomes a tracked recipe
+# (mkdtboimg compose) when it fires.
 make -j"${JOBS:-$(nproc)}" \
   HOSTCFLAGS="-fcommon" HOSTLDFLAGS="-fcommon" \
   ARCH=arm64 \
