@@ -17,6 +17,30 @@ DEFCONFIG="${2:-$(source "$HERE/devices/$DEVICE/source.pin" >/dev/null 2>&1; ech
 cd "$WORK/src"
 [ -d KernelSU ] || { echo "!! run integrate.sh first" >&2; exit 1; }
 
+# CLEAN-TREE GUARANTEE (paid for 2026-12-24, the build-5 4-minute
+# "rebuild"): make reuses objects across toolchain swaps when the
+# command lines read the same — a config flip + a killed build left a
+# mixed clang-10/clang-12 tree. mrproper at build start = the pipeline
+# is deterministic every run; 15 min for a clean build beats an
+# unexplainable artifact.
+make mrproper -s
+
+# BASE CONFIG: stock-base.cfg (the device's OWN shipping config,
+# devices/<device>/config/stock-base.cfg — extracted live via
+# "adb shell zcat /proc/config.gz") when present, else the branch
+# defconfig. The stock base = the minimal-delta principle taken to the
+# logical end: the exact resolution the .278 stock kernel runs, minus
+# whatever the .269 tree lacks (olddefconfig reconciles). The fragment
+# rides on top (KSU + kprobe delta).
+BASE="$HERE/devices/$DEVICE/config/stock-base.cfg"
+if [ -f "$BASE" ]; then
+  CFG_BASE="$BASE"
+  echo ">> config base: stock-base.cfg (the device's shipping config)"
+else
+  CFG_BASE="arch/arm64/configs/$DEFCONFIG"
+  echo ">> config base: $DEFCONFIG (no stock-base.cfg present)"
+fi
+
 # defconfig + our fragment (fragment wins — kprobe + CONFIG_KSU).
 # FULL toolchain env on the merge line too: merge_config.sh runs its own
 # internal make to resolve the merged text — if that resolution sees
@@ -24,11 +48,11 @@ cd "$WORK/src"
 # later olddefconfig FAITHFULLY PRESERVES the drop (paid for 2026-12-24,
 # build-3 AND build-4 logs: "Value requested for CONFIG_LTO_CLANG not in
 # final .config"). One env prefix everywhere, no exceptions.
-echo ">> defconfig: $DEFCONFIG + ksu.fragment"
+echo ">> merging ksu.fragment over the base"
 ARCH=arm64 CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy STRIP=llvm-strip \
   CLANG_TRIPLE=aarch64-linux-gnu- \
-  scripts/kconfig/merge_config.sh arch/arm64/configs/"$DEFCONFIG" "$FRAG" \
-  || { echo "!! merge_config failed — check the defconfig name" >&2; exit 1; }
+  scripts/kconfig/merge_config.sh "$CFG_BASE" "$FRAG" \
+  || { echo "!! merge_config failed — check the base/fragment names" >&2; exit 1; }
 ARCH=arm64 CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy STRIP=llvm-strip \
   CLANG_TRIPLE=aarch64-linux-gnu- make olddefconfig -s
 # ^ the toolchain vars MATTER here (paid for 2026-12-24): kconfig probes

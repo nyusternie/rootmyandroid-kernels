@@ -1,22 +1,20 @@
+# KernelSU v0.9.5 fragment — rides ON TOP of the base config.
+# 2026-12-24 REBASE: the base is now stock-base.cfg (the device's OWN
+# shipping config, extracted live: adb shell "zcat /proc/config.gz" >
+# stock-base.cfg — ground truth for what the .278 stock kernel runs:
+# LTO_CLANG/CFI_CLANG/SHADOW_CALL_STACK=y, LLD-linked, the works). The
+# old LTO/CFI/SCS parks are DEAD: they existed because GNU-ld-2.27
+# couldn't link LTO — with clang-r416183 + ld.lld the stock hardening
+# shape builds untouched. The vd6281 park is dead too: the stock base
+# carries =m, we build no modules in v0.1.0, the vendor partition keeps
+# its own — no divergence from stock.
+# The fragment now carries ONLY the KernelSU delta:
 CONFIG_KPROBES=y
 CONFIG_HAVE_KPROBES=y
 CONFIG_KPROBE_EVENTS=y
 CONFIG_KSU=y
-# 2026-12-24 UN-PARK: the LTO_CLANG/CFI_CLANG/SHADOW_CALL_STACK=n parks
-# (bring-up simplification) are REMOVED — the stock .278 ships with all
-# three ON, and the attempt-1/2 hangs exonerated the era theory in favor
-# of the toolchain one (GNU-ld-2.27 links vs the stock's LLD-12; the
-# parks existed because old ld couldn't link LTO). With clang-r416183
-# + ld.lld the defconfig's =y values stand untouched — the stock shape.
-CONFIG_LTO_CLANG=y
-CONFIG_CFI_CLANG=y
-CONFIG_SHADOW_CALL_STACK=y
-
-# --- vendor-module parks (Image-build scope) -------------------------
-# The camera techpack is NOT in this tree (Google builds techpack-
-# dependent modules in their separate vendor-module universe).
-# CONFIG_INPUT_VD6281 is a loadable module the device keeps in its
-# vendor partition; our boot.img does not carry it and the stock
-# module loads against our Image. Parked per the recipe rationale;
-# do NOT set =y/=m without adding the techpack source.
-CONFIG_INPUT_VD6281=n
+# and the build-env deltas the stock config cannot carry as-is:
+# CONFIG_TRIM_UNUSED_KSYMS points at a Google-internal ABI whitelist
+# path that does not exist in our build env — a trimmed build would
+# fail outright. Untrimmed = a symbol superset; harmless.
+# CONFIG_TRIM_UNUSED_KSYMS is not set
