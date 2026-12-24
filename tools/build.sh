@@ -12,6 +12,9 @@ DEVICE="${1:?usage: build.sh <device>}"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$HERE/work/$DEVICE"
 FRAG="${FRAGMENT:-$HERE/devices/$DEVICE/config/ksu.fragment}"
+# bare fragment names live in the device config dir (same CWD lesson as
+# BASE_CONFIG — merge_config resolves against the src tree)
+[ -f "$FRAG" ] || FRAG="$HERE/devices/$DEVICE/config/$FRAG"
 DEFCONFIG="${2:-$(source "$HERE/devices/$DEVICE/source.pin" >/dev/null 2>&1; echo "$DEFCONFIG")}"
 
 cd "$WORK/src"
