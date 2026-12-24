@@ -45,7 +45,8 @@
 set -euo pipefail
 DEVICE="${1:-redfin}"
 SLOT="${2:-$(adb shell getprop ro.boot.slot_suffix | tr -d '_\r\n')}"
-WORK="$(cd "$(dirname "$0")/.." && pwd)/work/$DEVICE"
+HERE="$(cd "$(dirname "$0")/.." && pwd)"
+WORK="$HERE/work/$DEVICE"
 cd "$WORK"
 
 echo ">> packaging $DEVICE (slot $SLOT) from $(pwd)"
@@ -54,7 +55,7 @@ echo ">> packaging $DEVICE (slot $SLOT) from $(pwd)"
 
 # The composer self-validates against the stock image EVERY run —
 # a drift in either artifact fails the packaging, never the flash.
-python3 ../tools/mkbootimg-v3.py x x 0.0.0 2000-01 boot-stock.img roundtrip
+python3 "$HERE/tools/mkbootimg-v3.py" x x 0.0.0 2000-01 boot-stock.img roundtrip
 lz4 -f -9 Image Image.lz4 >/dev/null 2>&1
 
 # v3 layout (mkbootimg-v3.py, round-trip-verified): kernel_size @8,
@@ -68,7 +69,7 @@ RAMDISK_OFF="$(python3 -c "import struct; f=open('boot-stock.img','rb').read(16)
 RAMDISK_SZ="$(python3 -c "import struct; print(struct.unpack('<I', open('boot-stock.img','rb').read(16)[12:16])[0])")"
 dd if=boot-stock.img of=stock-ramdisk.img bs=1 skip="$RAMDISK_OFF" count="$RAMDISK_SZ" status=none
 
-python3 ../tools/mkbootimg-v3.py Image.lz4 stock-ramdisk.img "$OS_VER" "$OS_PATCH" "boot-rootmyandroid.img"
+python3 "$HERE/tools/mkbootimg-v3.py" Image.lz4 stock-ramdisk.img "$OS_VER" "$OS_PATCH" "boot-rootmyandroid.img"
 sha256sum boot-rootmyandroid.img boot-stock.img Image | tee SHA256SUMS
 echo ">> rescue (if the test boot fails): fastboot flash boot$SLOT $PWD/boot-stock.img"
 echo ">> ready: fastboot flash boot$SLOT $PWD/boot-rootmyandroid.img"
