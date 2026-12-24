@@ -1,19 +1,21 @@
 # Source pin — redfin (Pixel 5), board redbull (shared with bramble/4a 5G)
-# RE-PINNED 2026-12-24: android11-qpr1 (4.19.110) -> android13-qpr3 (4.19.269).
+# RE-PINNED 2026-12-24 (final): android13-qpr3 (.269) -> android14-release
+# (.278) — THE EXACT SOURCE OF THE RUNNING STOCK KERNEL.
 #
-# THE SEARCH-NAME LESSON (paid for with flash attempt #1): the earlier
-# source gate looked for "redfin" in branch names and concluded only two
-# public branches exist. WRONG — the newer branches are named after the
-# BOARD ("redbull"), and the family runs to android13-qpr3:
-#   android-msm-redbull-4.19-{android11-qpr2,qpr3,android12,android12-qpr1,
-#   android12L,android13,android13-qpr1..qpr3}
-# The android13-qpr3 branch = the NEWEST public redbull source (4.19.269,
-# Makefile verified via Gitiles) + qcom-base PRESENT (the pruned sm7250
-# base dts — verified in the branch listing). The stock UP1A kernel
-# (4.19.278-g7b0944645172) is 9 sublevels ahead of this pin and its
-# exact commit remains unpublished (NOT_FOUND on kernel/msm) — .269 is
-# the closest public source that exists.
+# THE TWO-LESSON HISTORY: (1) the original gate searched "redfin" in
+# branch names and found nothing — the branches are BOARD-named
+# ("redbull"). (2) The board-name re-pin stopped at android13-qpr3
+# (the newest of the first 24 hits) — the FULL list runs 56 branches
+# through android14/qpr1-3 + android14-release + the U-beta series.
+# The stock kernel banner (4.19.278-g7b0944645172-ab10812814) names
+# its exact source commit; that commit is PUBLIC on kernel/msm
+# (earlier NOT_FOUND was a "g"-prefix lookup bug) and sits ON the
+# android14-release branch (verified via the branch log). android14-
+# release = SUBLEVEL 278, the UP1A era. The .269 attempts all froze
+# (five kernels, every variable bisected — the virgin .269 build froze
+# too); the source-era gap was real after all, one branch deeper than
+# the first re-pin found.
 UPSTREAM_URL=https://android.googlesource.com/kernel/msm
-UPSTREAM_BRANCH=android-msm-redbull-4.19-android13-qpr3
-UPSTREAM_COMMIT=8728c337137c5735ede5aabe125dc60c17e8e8f6
+UPSTREAM_BRANCH=android-msm-redbull-4.19-android14-release
+UPSTREAM_COMMIT=7b0944645172e8b690d42f68c8973ccb0ca45730
 DEFCONFIG=redbull_defconfig
