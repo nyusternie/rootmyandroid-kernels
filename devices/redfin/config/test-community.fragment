@@ -1,0 +1,18 @@
+# THE COMMUNITY-EXACT RUNG (2026-12-24): replicates the recipe of the
+# VERIFIED-BOOTING community kernel (7WayneLee/pixel5-kernelsu-next,
+# profile redfin-up1a-231105-001-b2 — boot + ADB root verified on the
+# exact stock firmware UP1A.231105.001.B2):
+#   - build.config.redbull.no-cfi: -e THINLTO -d CFI -d CFI_PERMISSIVE
+#     -d CFI_CLANG (ThinLTO ON, CFI OFF — the combination Google ships
+#     for this tree's test builds; ThinLTO+CFI = untested-by-anyone and
+#     our frozen virgin ran it)
+#   - scmversion "-g7b0944645172-ab10812814" (THE VERMAGIC TRICK: the
+#     kernel release string = the stock's, so the vendor modules LOAD —
+#     USB/display/everything alive with zero inlining)
+#   - redbull_defconfig base, official build flow, clang-r416183b
+#   - NO KSU, NO patches, NO inline set — the boot-proof base.
+CONFIG_THINLTO=y
+# CONFIG_CFI is not set
+# CONFIG_CFI_PERMISSIVE is not set
+# CONFIG_CFI_CLANG is not set
+CONFIG_LOCALVERSION="-g7b0944645172-ab10812814"
