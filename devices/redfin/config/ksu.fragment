@@ -13,6 +13,16 @@ CONFIG_KPROBES=y
 CONFIG_HAVE_KPROBES=y
 CONFIG_KPROBE_EVENTS=y
 CONFIG_KSU=y
+# 2026-12-24 LTO/CFI PARK (the bring-up shape): the stock .278 ships
+# FULL LTO + CFI (CONFIG_THINLTO absent — full-LTO codegen), and the
+# whole-kernel LTO link needs more RAM than the build host has (the
+# lld LTO link was OOM-killed — Error 137 — at 5.8G RAM + 4G swap).
+# The ladder isolates THE LINKER first: lld + RELR + SCS, LTO/CFI off
+# (CFI_CLANG depends on LTO_CLANG — it parks with it). RE-ENABLE BOTH
+# to the stock shape after first boot: either a swap-bump survives
+# the full-LTO link here, or the link moves to a chunkier host.
+CONFIG_LTO_CLANG=n
+CONFIG_CFI_CLANG=n
 # and the build-env deltas the stock config cannot carry as-is:
 # CONFIG_TRIM_UNUSED_KSYMS points at a Google-internal ABI whitelist
 # path that does not exist in our build env — a trimmed build would
