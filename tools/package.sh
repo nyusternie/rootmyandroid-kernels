@@ -57,8 +57,13 @@ echo ">> packaging $DEVICE (slot $SLOT) from $(pwd)"
 python3 ../tools/mkbootimg-v3.py x x 0.0.0 2000-01 boot-stock.img roundtrip
 lz4 -f -9 Image Image.lz4 >/dev/null 2>&1
 
-OS_VER="$(python3 -c "import struct; f=open('boot-stock.img','rb').read(16); v=struct.unpack('<I', f[12:16])[0]; print(f'{(v>>25)&0x7f}.{(v>>18)&0x7f}.{(v>>11)&0x7f}')")"
-OS_PATCH="$(python3 -c "import struct; f=open('boot-stock.img','rb').read(16); v=struct.unpack('<I', f[12:16])[0]; print(f'{((v>>4)&0x7f)+2000}-{v&0xf:02d}')")"
+# v3 layout (mkbootimg-v3.py, round-trip-verified): kernel_size @8,
+# ramdisk_size @12, os_version @16. NOTE: an earlier revision of these
+# extractions read os_version from [12:16] (the ramdisk size — the
+# attempt-1 image carried a garbage os field, boot-harmless but wrong);
+# fixed to [16:20] before attempt 2.
+OS_VER="$(python3 -c "import struct; f=open('boot-stock.img','rb').read(20); v=struct.unpack('<I', f[16:20])[0]; print(f'{(v>>25)&0x7f}.{(v>>18)&0x7f}.{(v>>11)&0x7f}')")"
+OS_PATCH="$(python3 -c "import struct; f=open('boot-stock.img','rb').read(20); v=struct.unpack('<I', f[16:20])[0]; print(f'{((v>>4)&0x7f)+2000}-{v&0xf:02d}')")"
 RAMDISK_OFF="$(python3 -c "import struct; f=open('boot-stock.img','rb').read(16); ks=struct.unpack('<I', f[8:12])[0]; print(4096 + (ks+4095)//4096*4096)")"
 RAMDISK_SZ="$(python3 -c "import struct; print(struct.unpack('<I', open('boot-stock.img','rb').read(16)[12:16])[0])")"
 dd if=boot-stock.img of=stock-ramdisk.img bs=1 skip="$RAMDISK_OFF" count="$RAMDISK_SZ" status=none
