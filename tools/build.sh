@@ -11,7 +11,7 @@ set -euo pipefail
 DEVICE="${1:?usage: build.sh <device>}"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$HERE/work/$DEVICE"
-FRAG="$HERE/devices/$DEVICE/config/ksu.fragment"
+FRAG="${FRAGMENT:-$HERE/devices/$DEVICE/config/ksu.fragment}"
 DEFCONFIG="${2:-$(source "$HERE/devices/$DEVICE/source.pin" >/dev/null 2>&1; echo "$DEFCONFIG")}"
 
 cd "$WORK/src"
