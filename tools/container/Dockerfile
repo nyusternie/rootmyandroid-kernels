@@ -29,5 +29,24 @@ RUN mkdir -p /opt/tc/clang \
        | tar -xz -C /opt/tc/clang
 ENV PATH=/opt/tc/clang/bin:/opt/tc/aarch64-linux-android-4.9/bin:/opt/tc/arm-linux-androideabi-4.9/bin:$PATH
 ENV PATH=/opt/tc/aarch64-linux-android-4.9/bin:/opt/tc/arm-linux-androideabi-4.9/bin:$PATH
+
+# GNU-triple binutils aliases (2026-12-24, THE CANARY FIX): the kernel
+# Makefile derives clang's --target from $(CROSS_COMPILE) (line 511:
+# CLANG_FLAGS += --target=$(notdir $(CROSS_COMPILE:%-=%))) — with the
+# android prefix that target makes clang emit the ANDROID stack-canary
+# (mrs TPIDR_EL0 + ldr [x,#40]) which is NULL at kernel entry → every
+# build died pre-console in kaslr_early_init (FAR=0x28, 8351 mrs in
+# our Image vs 47 in the stock). CROSS_COMPILE=aarch64-linux-gnu-
+# selects the GNU canary (__stack_chk_guard) — the stock's shape — and
+# these aliases give the GNU-prefixed as/ld/... the same binutils the
+# official build uses (prebuilts/gas = identical binutils).
+RUN mkdir -p /opt/tc/gnu-alias \
+    && for t in as ar ld nm objcopy objdump readelf elfedit strip ranlib; do \
+         ln -sf /opt/tc/aarch64-linux-android-4.9/bin/aarch64-linux-android-$t /opt/tc/gnu-alias/aarch64-linux-gnu-$t; \
+       done \
+    && for t in as ld objcopy nm; do \
+         ln -sf /opt/tc/arm-linux-androideabi-4.9/bin/arm-linux-androideabi-$t /opt/tc/gnu-alias/arm-linux-gnueabi-$t; \
+       done
+ENV PATH=/opt/tc/gnu-alias:/opt/tc/clang/bin:/opt/tc/aarch64-linux-android-4.9/bin:/opt/tc/arm-linux-androideabi-4.9/bin:$PATH
 WORKDIR /work
 CMD ["/bin/bash"]

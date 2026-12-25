@@ -74,12 +74,12 @@ echo ">> merging ksu.fragment over the base (merge-only; resolution follows with
 # the text, then OUR make invocation carries LLVM=1 as a COMMAND-LINE
 # variable (command line beats Makefile assignments) so the probes
 # AND the link AND the compile all see the same tools.
-ARCH=arm64 LLVM=1 CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- \
+ARCH=arm64 LLVM=1 CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- \
   scripts/kconfig/merge_config.sh -m "$CFG_BASE" "$FRAG" \
   || { echo "!! merge_config failed — check the base/fragment names" >&2; exit 1; }
 
 # resolve with the full LLVM toolchain visible to kconfig
-ARCH=arm64 LLVM=1 CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- make olddefconfig -s
+ARCH=arm64 LLVM=1 CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- make olddefconfig -s
 # ^ the toolchain vars MATTER here (paid for 2026-12-24): kconfig probes
 # $(LD)/$(CC) to set LD_IS_LLD/CC_IS_CLANG and their dependents — without
 # LD=ld.lld the resolver sees GNU ld and SILENTLY DROPS the whole LTO/
@@ -122,11 +122,11 @@ make -j"${JOBS:-$(nproc)}" \
   HOSTCFLAGS="-fcommon" HOSTLDFLAGS="-fcommon" \
   ARCH=arm64 \
   LLVM=1 \
-  CROSS_COMPILE=aarch64-linux-android- \
+  CROSS_COMPILE=aarch64-linux-gnu- \
   CLANG_TRIPLE=aarch64-linux-gnu- \
   CC="clang --target=aarch64-linux-gnu-" \
   HOSTCC="clang"
-  CROSS_COMPILE_ARM32=arm-linux-androideabi- \
+  CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
   KCFLAGS="-w" \
   Image
 
