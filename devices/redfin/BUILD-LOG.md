@@ -114,3 +114,43 @@ against the stock's calibration. Both are now tracked tools.
 
 Next: KernelSU integration on this booting base, then the matched
 module set, then v0.1.0.
+
+## BUILD-34 — THE KSU KERNEL: BUILT, BOOTED, ROOTED (2026-12-25)
+
+The first KernelSU kernel from this pipeline, live on the device:
+
+- **Recipe**: stock-base.cfg + ksu-stockshape.fragment (build-33's proven
+  booting shape + the KSU-Next config delta) — KernelSU-Next
+  v3.4.0-legacy-pixel5 @ 8869bd76, manual hooks (6 call sites, kprobes
+  OFF exactly as stock ships), the seccomp-ABI patch, the umount
+  backport vendored as patch 0003 (the Kbuild's own sed payload — a
+  single-pass deterministic build must never depend on a mid-build
+  source mutation; their flow escapes via SKIP_MRPROPER two-pass
+  incrementals, ours carries the mutation as recipe).
+- **Build lessons paid for live**: (1) `make mrproper` descends
+  empty-suffix `obj-` entries (Makefile.clean:30) — the bare
+  `obj-$(CONFIG_KSU)` wiring broke the clean; the ifeq-guarded form
+  keeps build-time semantics identical; (2) the drivers/Kconfig wiring
+  must exist before build.sh's olddefconfig or the KSU symbols drop;
+  (3) the v3.4.0-legacy Kbuild self-patches sources at the drivers
+  descent — AFTER fs/ compiles (4.19 core-y walks before drivers-y) —
+  vendoring the umount part as 0003 fixed the undefined `path_umount`.
+- **Oracle**: 328,229 unique blocks (the stock's class; build-33 =
+  325,351) — alive before the phone ever saw it.
+- **Device**: memory-booted — adb alive, all vendor modules loaded
+  (the `-dirty` suffix setlocalversion adds to the release string did
+  NOT block the vendor modules — measured, 20+ live) — and the
+  MANAGER PAIRED: KernelSU-Next manager v3.4.2 (33355-5, UAPI 5 —
+  the official v3.4.0 APK warning only ever applied to the 33294
+  build) shows **"Working — Version: v3.4.0-legacy-pixel5 (33306-5)"**
+  via the kernel's own supercall.
+- **ROOT PROVEN**: manager Superuser grant for com.android.shell →
+  `su -c id` → **`uid=0(root) gid=0(root) context=u:r:ksu:s0`** on
+  `uname -r` = `4.19.278-g7b0944645172-ab10812814-dirty` (ours,
+  built in our container today).
+- **Phone state**: memory-booted (a power cycle returns to byte-exact
+  stock); the grant + manager persist in /data; rescue = boot-stock.img.
+- **Next rungs**: the permanent-flash gate (§6 — flash boot_b + cold
+  boot), the release packaging (boot.img + recipe + tag
+  rootmyandroid-redfin-v0.1.0 + GitHub Release per the
+  binaries-never-in-repos law), then the Pixel 3 (crosshatch) lane.
