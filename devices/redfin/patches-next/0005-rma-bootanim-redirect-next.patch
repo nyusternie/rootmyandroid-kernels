@@ -20,7 +20,7 @@ diff --git a/kernel/infra/bootanim_redirect.c b/kernel/infra/bootanim_redirect.c
 new file mode 100644
 --- /dev/null
 +++ b/kernel/infra/bootanim_redirect.c
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,118 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
 + * RMA bootanimation open-redirect.
