@@ -75,3 +75,42 @@ recipe pieces).
 - Next: build-23 (the community-exact base, no KSU yet) → memory-boot
   → adb expected; then the KSU integration (v3.4.0-legacy manual hooks
   class), then the module set, then the §6 verification → v0.1.0.
+
+## THE ROOT CAUSE FOUND — and the first boot (2026-12-25)
+
+Seven frozen kernels, one NULL register. The complete chain:
+
+1. Our builds passed `CROSS_COMPILE=aarch64-linux-android-`; the kernel
+   Makefile (line 511) derives clang's `--target` from CROSS_COMPILE —
+   and a later flag beats any target embedded in `CC`.
+2. On the Android triple, clang's `-fstack-protector-strong` reads the
+   canary from **TPIDR_EL0** — which is **NULL at kernel entry**.
+   (Compiler-proven: same clang, `--target=aarch64-linux-gnu` → the
+   global `__stack_chk_guard`; `--target=aarch64-linux-android` →
+   `mrs TPIDR_EL0`. Binary-proven: 8,351 `mrs TPIDR_EL0` instructions
+   in our Image vs **47** in the stock.)
+3. Every instrumented function's prologue load faulted at NULL+40.
+   The first one to run — `kaslr_early_init+0x20` (FAR=0x28) — took a
+   data abort whose handler took more aborts ("Insufficient stack space
+   to handle exception", panic "kernel stack overflow"), all
+   pre-console: frozen Google logo, zero USB, empty pstore. Every config
+   died identically because every config was instrumented identically.
+4. **The fix**: `CROSS_COMPILE=aarch64-linux-gnu-` (the stock's own
+   triple, derived into `--target` by the Makefile itself) + GNU-aliased
+   binutils (tools/container/Dockerfile) — build-33.
+5. **The proof ladder**: virt-oracle trace 325,351 unique blocks (the
+   stock binary calibrates at ~324K; every dead build measured ~400–
+   4,000) → memory-boot on the device → **adb alive**:
+   `Linux version 4.19.278-g7b0944645172-ab10812814 (root@<container>)
+   (Android (7284624, based on r416183b) clang 12.0.5, LLD 12.0.5)
+   #1 SMP PREEMPT <build date>` — our kernel, the stock's exact
+   toolchain, the vermagic-matched release string loading the stock
+   vendor modules (USB/display alive with zero inlining).
+
+Dead-run forensics came from the new oracle instruments
+(tools/oracle/): the ring-buffer dump read the panic + register state
+without any console, and the trace oracle measured execution depth
+against the stock's calibration. Both are now tracked tools.
+
+Next: KernelSU integration on this booting base, then the matched
+module set, then v0.1.0.
