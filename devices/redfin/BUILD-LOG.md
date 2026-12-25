@@ -266,3 +266,30 @@ The kernel lane adopts the app's rule-10 convention — releases named
 = **rootmyandroid-redfin-v26.12.25**; the module.prop carries
 version=v26.12.25 / versionCode=20261225. All future kernel-lane
 releases follow this scheme.
+
+## 2026-12-26 — the FBE/label discoveries + build-38 (the DE-path hook)
+
+Live-fire forensics on the boot-time animation (all receipts in
+admin plan §23-era session banks):
+
+- **FBE WALL**: the first module revision staged the asset at
+  /data/local/rma (credential-encrypted). At boot-time the anim's
+  open read the CE-sourced bind as ENCRYPTED GARBAGE → the stuck
+  white splash (owner-seen). FIX: the asset lives at
+  /data/system_de/rma/ (device-encrypted, readable from ~t=2s).
+- **SELINUX LABEL**: system_data_file:s0 on the asset = AVC-DENIED
+  for the bootanim domain (the anim silently fell back to stock).
+  FIX: chcon u:object_r:system_file:s0 — the STOCK animations' own
+  label, authorized by definition.
+- **THE RACE, MEASURED**: module post-fs-data binds vs the anim's
+  ~3.3s open — consecutive reboots flipped the winner (one boot the
+  branded anim played at boot (owner-seen), the next the stock).
+  Manual/anytime opens = 100% ours.
+- **DEAD LANES, both reverted with rescues**: the vendor_boot fstab
+  edit (rw/no-avb) broke the boot pre-adb; the vbmeta flags=3 patch
+  triggered the bootloader's recovery fallback + a STICKY BCB (misc)
+  recovery loop (cure: stock reflash + erase misc + set_active).
+- **Build-38** = 0001-0005 clean (dbg prints GONE — banked: five
+  instrumented builds all died, the clean one booted; dbg prints in
+  do_sys_open paths on this tree are fatal) + the 0005 substitute
+  repointed at the DE path. The deterministic boot-time vehicle.

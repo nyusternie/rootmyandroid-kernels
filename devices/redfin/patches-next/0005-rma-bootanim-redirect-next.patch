@@ -59,7 +59,7 @@ new file mode 100644
 +};
 +
 +static const char substitute_animation[] =
-+	"/data/local/rma/bootanimation.zip";
++	"/data/system_de/rma/bootanimation.zip";
 +
 +static bool is_stock_animation(struct file *fp)
 +{
@@ -106,7 +106,7 @@ new file mode 100644
 +
 +	/*
 +	 * The opening task (bootanim) holds no permissions on
-+	 * /data/local — open the substitute with KernelSU's authorized
++	 * /data/system_de — open the substitute with KernelSU's authorized
 +	 * credentials, then hand the file back to the caller.
 +	 */
 +	old_cred = override_creds(ksu_cred);

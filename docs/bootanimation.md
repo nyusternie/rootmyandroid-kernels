@@ -102,30 +102,61 @@ remove it → stock. The animation asset (1080x2280 @ 60fps,
 ZIP_STORED, desc.txt token-shape-verified) is built and preserved by
 the asset lane; a v0.2.0 package step ships it beside the boot image.
 
-## THE VEHICLE VERDICT (2026-12-25) — the KSU module bind-mount WINS
+## THE VEHICLE VERDICT (rev 2026-12-26) — the module = the shipped vehicle; boot-time = the kernel hook
 
-The kernel-hook open-redirect (patches 0004/0005) fired and served the
-substitute on its one clean boot — but boot-time branding could not be
-proven through it, and the whole approach requires a custom kernel.
+The verdict history (kept honest): the first "boot-time play proven"
+claim was a MISREAD — the receipted `Playing .../part2` lines were
+STOCK parts (our zip carries only part0/part1). Corrected below.
 
-The shipped vehicle = a standard KernelSU-Next MODULE:
+The shipped vehicle = a standard KernelSU-Next MODULE, now at
+revision 2 (the DE + label fixes, measured live 2026-12-25/26):
 
-- `post-fs-data.sh` bind-mounts the branded zip over BOTH stock paths
-  (`/product/media/bootanimation{,-dark}.zip`) BEFORE the bootanimation
-  service opens them. A bind mount redirects at the VFS level — every
-  open path (open/mmap, boot-time, manual, any process) sees the
-  substituted inode.
-- PROVEN LIVE on the released v0.1.0 kernel: manual launch (logcat:
-  "loaded successfully" + "Playing files = .../part0", zero AVC
-  denials) AND the boot-time play across a real reboot (the module's
-  mount survived + the early-boot BootAnimation process played our
-  asset).
+- `post-fs-data.sh` stages the asset to
+  `/data/system_de/rma/bootanimation.zip` (**DEVICE-encrypted**:
+  readable from the /data mount moment ~t=2s, BEFORE the credential
+  unlock) and bind-mounts it over BOTH stock paths. The first module
+  revision kept the asset at `/data/local/rma/` (credential-
+  encrypted): at boot-time the animation's open read the CE-sourced
+  bind as ENCRYPTED GARBAGE → the stuck white splash (owner-seen
+  2026-12-25). DE storage is mandatory for any boot-time read.
+- The asset's SELinux label = `u:object_r:system_file:s0` — the STOCK
+  animations' own label. `system_data_file:s0` (the first revision's
+  label) is AVC-DENIED for the bootanim domain
+  (`avc: denied { read } scontext=u:r:bootanim:s0`), and the anim
+  silently fell back to stock. With the stock label: zero denials,
+  "is loaded successfully", `Playing files = .../part0`.
+- Manual/anytime opens = 100% OURS, every time (owner-seen twice,
+  receipts live). Boot-time = A ~1s RACE between the module's
+  post-fs-data binds and the anim's ~3.3s open: measured across
+  consecutive reboots — one boot the branded animation played at
+  boot (owner-seen), the next the stock won. Non-deterministic by
+  construction.
 - Fail-open: mount failure = the stock animation simply plays.
 - Install on any v0.1.0+ kernel via the KernelSU manager — no reflash.
+
+The DETERMINISTIC boot-time vehicle = the kernel hook
+(patches 0004/0005, the open-time redirect) pointing at the SAME
+`/data/system_de/` substitute: it fires at the open syscall itself,
+ahead of or behind the module's mounts — no race exists. The label
+problem it solves with the file_security blob-copy (the substitute
+inherits the stock file's label at open time). One clean build
+(build-38, 2026-12-26) carries the DE path.
+
+Dead lanes (all live-fired, all reverted with rescue receipts —
+see AGENTS/plan for the rescue recipes):
+- vendor_boot rc-injection: the ramdisk files do not survive the
+  first-stage switch-root in normal boots.
+- vendor_boot fstab edit (rw + drop avb on /product): boot broke
+  pre-adb (tool kept: `tools/vendorboot-anim.py` — the compose
+  pipeline is the reusable part).
+- vbmeta flags=3 (the classic Magisk verity-off): this bootloader
+  treats it as a failed boot → the recovery fallback + a STICKY
+  BCB (misc) recovery loop. Cure: stock vbmeta reflash +
+  `fastboot erase misc` + `set_active`.
 
 The asset (9.7 MB animation zip) builds from the media repo via
 `tools/module-build.sh`; release zips go to GitHub Releases only.
 
-Kernel patches 0004/0005 remain as the documented in-kernel
-alternative (the SELinux file_security blob-copy technique is
-reference-worthy), but the module is the shipped design.
+The module ships for manual/anytime branding + as the ASSET
+DELIVERY vehicle (the DE copy + the label) that the kernel hook's
+substitute consumes — both vehicles read the same staged file.
