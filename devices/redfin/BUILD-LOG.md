@@ -254,6 +254,15 @@ live on the released v0.1.0 kernel — manual launch AND the boot-time
 play across a real reboot (the early-boot animation process played
 the branded asset; the mounts survive). Fail-open (mount failure =
 stock animation). Install via the KernelSU manager, no reflash.
-Release: rootmyandroid-redfin-v0.2.0 (asset 9,706,768 B). The
+Release: rootmyandroid-redfin-v26.12.25 (asset 9,706,768 B). The
 in-kernel open-redirect patches (0004/0005) remain as the documented
 alternative — the module covers every open path at the VFS level.
+
+## Naming (owner order 2026-12-25): DATE-BASED VERSIONING
+
+The kernel lane adopts the app's rule-10 convention — releases named
+`vYY.MM.DD`. The brand-pack release (module, asset
+`rma-bootanimation-v26.12.25.zip`, sha256 `d8fec473f219819eca5ee6cc…`)
+= **rootmyandroid-redfin-v26.12.25**; the module.prop carries
+version=v26.12.25 / versionCode=20261225. All future kernel-lane
+releases follow this scheme.
