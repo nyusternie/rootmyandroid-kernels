@@ -125,10 +125,11 @@ make -j"${JOBS:-$(nproc)}" \
   CROSS_COMPILE=aarch64-linux-gnu- \
   CLANG_TRIPLE=aarch64-linux-gnu- \
   CC="clang --target=aarch64-linux-gnu-" \
-  HOSTCC="clang"
+  HOSTCC="clang" \
   CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
   KCFLAGS="-w" \
-  Image
+  Image \
+  || { echo "!! make failed" >&2; exit 1; }
 
 [ -f arch/arm64/boot/Image ] || { echo "!! no Image produced" >&2; exit 1; }
 sha256sum .config | tee "$WORK/config.sha256"
