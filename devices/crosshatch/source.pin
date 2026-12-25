@@ -26,13 +26,18 @@
 # THE WLAN MODULE (the vendor-module trap, redfin lesson applied):
 # build.config names EXT_MODULES=private/msm-google-modules/wlan/
 # qcacld-3.0 (wlan.ko, the ONLY UNSTRIPPED_MODULE) — the module
-# source is NOT in kernel/msm; it lives in kernel/msm-extra. The
-# matching android12 branch EXISTS:
-#   android-msm-crosshatch-4.9-android12 @ 11cdada7 (msm-extra)
-# Recipe: fetch BOTH repos, build wlan.ko against OUR kernel, ship
-# it (a KernelSU module carries the replacement) — the stock wlan.ko
-# is vermagic-locked to the stock kernel; a custom kernel without
-# its own wlan.ko loses wifi.
+# source is NOT in kernel/msm and NOT in kernel/msm-extra (verified
+# 2026-12-26: msm-extra@android12 = the AUDIO techpack only — asoc/
+# dsp/techpack, zero wlan dirs; kernel/msm and kernel/qcacld-3.0
+# have no such repos). The public home = the community ROM trees
+# (the EvolutionX-blueline oracle carries drivers/staging/qcacld-3.0,
+# 4.9-native, 1.2 GB tree cloned to work/crosshatch/evo-oracle).
+# Recipe: import drivers/staging/qcacld-3.0 from the community tree
+# (era-checked against the stock android12 wlan), build wlan.ko
+# against OUR kernel, ship it — the stock wlan.ko is vermagic-locked
+# to the stock kernel; a custom kernel without its own wlan.ko loses
+# wifi. (USB + display = IN-KERNEL on crosshatch — only the wlan is
+# modular, simpler than redfin.)
 UPSTREAM_URL=https://android.googlesource.com/kernel/msm
 UPSTREAM_BRANCH=android-msm-crosshatch-4.9-android12
 UPSTREAM_COMMIT=862f51bac900c4b8a6e31792369e588bb395b8a3

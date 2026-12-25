@@ -47,15 +47,22 @@ decides the winnability verdict (banked 2026-12-23; ask first).
   `fastboot erase misc` + `set_active`). Do not repeat the lane.
 - Binaries never in this repo (Releases only); recipes only.
 
-## KernelSU on 4.9 (the integration class question — VERIFY)
+## KernelSU on 4.9 (the integration class question — ANSWERED)
 
-KernelSU-Next v3.4.0-legacy manual hooks (the redfin class) vs the
-original KernelSU v0.9.5 (the pre-GKI pin): 4.9 < 5.9 → the
-path_umount backport is required for the original. Read the
-KSU-Next tree's supported-kernel list + the community crosshatch
-builds before integrating (oracle-first: what does the WORKING
-crosshatch build use?). The integration recipe + patches land in
-`patches-next/` after that check.
+The vehicle = the **KSU-Next `legacy` branch** (the live non-GKI lane:
+the manual-hooks + compat/ class, actively maintained — the same
+class that works on redfin 4.19). The -legacy tag line ends at
+v3.2.0-legacy; the live `legacy` BRANCH carries the fixes (recent
+commits = manual-hook compile fixes for CONFIG_KSU_KPROBES_HOOK /
+the hook manager). 4.9 < 5.9 → the path_umount backport applies
+(the same class the redfin lane knows). The Evo oracle's in-tree
+KernelSU-Next dir = UNWIRED (zero references outside its own dir —
+their kernel ships without KSU; a dead end for integration reading,
+kept as the qcacld source + the build.config oracle). NOTE: the
+repo's kernel-su/PIN.md (the original KernelSU v0.9.5 plan-stage
+record) = STALE vs the redfin as-built (KernelSU-Next class) —
+reconcile the PIN.md with the integrate.sh reality in the next
+pipeline pass.
 
 ## State
 
