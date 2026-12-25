@@ -151,7 +151,14 @@ fi
 # manual-hooks patch (its hooks are CONFIG_KSU-gated in the source,
 # so it is inert on KSU-less builds).
 PATCHES="$HERE/devices/$DEVICE/patches"
-for p in "$PATCHES"/*.patch "$NPATCH"/0001-*.patch; do
+# 0001 (manual hooks) + 0003 (the umount backport) target the KERNEL
+# repo; 0002 targets the KernelSU-Next repo (applied in the next lane
+# above). The umount backport = the KSU-Next Kbuild's own build-time
+# sed payload, vendored as a tracked artifact so the link never depends
+# on a mid-build source mutation (their flow ships SKIP_MRPROPER=1
+# two-pass incrementals; ours = deterministic single-pass — the patch
+# replaces the surprise).
+for p in "$PATCHES"/*.patch "$NPATCH"/000[13]-*.patch; do
   [ -e "$p" ] || continue
   if git apply --check "$p" 2>/dev/null; then
     git apply "$p"
