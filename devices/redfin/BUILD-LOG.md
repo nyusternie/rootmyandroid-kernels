@@ -244,3 +244,16 @@ too — environmental to the user-build recovery, not ours);
   firing boot) — the instrumented clean build (call-site print)
   answers it; then the dbg prints strip and the release build ships
   0004+0005 only.
+
+## v0.2.0 — RELEASED (2026-12-25)
+
+The branded boot animation shipped as a KernelSU-Next module
+(`devices/redfin/module/`, assembled by `tools/module-build.sh`):
+the post-fs-data bind-mount over both stock animation paths, proven
+live on the released v0.1.0 kernel — manual launch AND the boot-time
+play across a real reboot (the early-boot animation process played
+the branded asset; the mounts survive). Fail-open (mount failure =
+stock animation). Install via the KernelSU manager, no reflash.
+Release: rootmyandroid-redfin-v0.2.0 (asset 9,706,768 B). The
+in-kernel open-redirect patches (0004/0005) remain as the documented
+alternative — the module covers every open path at the VFS level.
