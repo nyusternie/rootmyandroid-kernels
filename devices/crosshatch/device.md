@@ -64,6 +64,49 @@ record) = STALE vs the redfin as-built (KernelSU-Next class) —
 reconcile the PIN.md with the integrate.sh reality in the next
 pipeline pass.
 
+## The build recipe of record (2026-12-26, live-verified through the LTO link)
+
+The 4.9 tree is NOT the redfin build.sh class — LLVM=1 does not exist
+on 4.9; the invocation = the tree's own build.config env + these
+live-paid additions (every quirk hit + solved on the real build):
+
+```
+make ARCH=arm64 CC=clang CROSS_COMPILE=aarch64-linux-android- \
+     CROSS_COMPILE_ARM32=arm-linux-androideabi- \
+     CLANG_TRIPLE=aarch64-linux-gnu- \
+     KCFLAGS="<the camera -I union — every dir with headers under
+               drivers/media/platform/msm/camera> \
+              -I<src>/drivers/clk/qcom/mdss -I<src>/drivers/gpu/msm \
+              -I<src>/drivers/thermal" \
+     -j2 Image.gz
+```
+with the container env `LD_LIBRARY_PATH=/opt/tc/clang/lib64`
+(the LTO ld.gold plugin — LLVMgold.so). The quirks in full:
+1. `CROSS_COMPILE_ARM32` is REQUIRED (the 4.9 arm64 Makefile
+   hard-stops without it; the compat vDSO is the stock shape).
+2. The mdss/gpu trace headers need the -I entries (the 4.9's
+   TRACE_INCLUDE_PATH `.` + the angled include = the -I resolution
+   class; this kbuild passes NO -I$(obj)).
+3. The camera tree's circular cross-dir quoted includes need the
+   full -I union (53 dirs; the generator = find + ls *.h).
+4. thermal_core.c's `<../base/base.h` (the old gcc-ism) needs
+   -I<srctree>/drivers/thermal.
+5. The LTO link needs LD_LIBRARY_PATH for LLVMgold.so.
+6. `dtc` + `mkdtimg` are NOT in the container or on the host:
+   dtc = the Google prebuilt (prebuilts/misc via the gitiles
+   +archive tarball) bind-mounted; mkdtimg = libufdt's
+   mkdtboimg.py (python3, host-side — the C tool's libacpi.h
+   dependency made the compile a rabbit hole; the python tool is
+   the Evo oracle's own solution): `python3 …/mkdtboimg.py
+   cfg_create arch/arm64/boot/dtbo.img arch/arm64/boot/dts/
+   dtboimg.cfg` (run from the src root — the cfg paths are
+   root-relative; NO --align flag exists on cfg_create).
+7. NEVER run two containers on the same tree (the concurrent-LTO
+   corruption window — caught + killed live 2026-12-26).
+8. The detached-launch pattern: the nohup'd docker run survives the
+   ssh kill, but ALWAYS verify `docker ps --filter ancestor=`
+   before re-firing (the stale-container class).
+
 ## State
 
 - 2026-12-26: BOTH sources cloned + verified on the build host
