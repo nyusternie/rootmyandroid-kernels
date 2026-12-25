@@ -1,0 +1,25 @@
+# THE BUILD-34 FRAGMENT (2026-12-25): the booting stock shape
+# (test-stockshape verbatim — build-33 PROVED it boots on device:
+# vermagic trick + TRIM-off + compat-vdso pair + the pl011 oracle
+# diagnostic) + THE KSU-NEXT DELTA — the community-verified class
+# (7WayneLee/pixel5-kernelsu-next: boot + ADB root PROVEN on this
+# exact tree + firmware UP1A.231105.001.B2; their build.py's exact
+# config append, line for line).
+# WHY MANUAL HOOKS, NOT KPROBES: the stock kernel ships
+# "# CONFIG_KPROBES is not set" — the manual-hook class is the
+# MINIMAL-DELTA class (zero kprobe instrumentation delta), and their
+# CRC-comparison discipline (all stock exported symbols keep their
+# CRCs) is what lets the stock vendor modules keep loading under the
+# vermagic trick. ksu.fragment (v0.9.5 kprobe lane) = documented
+# fallback ONLY — its ThinLTO/inline parks are pre-solve DEAD.
+# --- the stockshape lines (build-33's booting recipe, verbatim) ---
+CONFIG_LOCALVERSION="-g7b0944645172-ab10812814"
+# CONFIG_TRIM_UNUSED_KSYMS is not set
+CONFIG_COMPAT_VDSO=y
+CONFIG_GENERIC_COMPAT_VDSO=y
+CONFIG_SERIAL_AMBA_PL011=y
+# --- the KernelSU-Next delta (their build.py line 115, verbatim) ---
+CONFIG_KSU=y
+CONFIG_KSU_MANUAL_HOOK=y
+# CONFIG_KSU_KPROBES_HOOK is not set
+# CONFIG_KSU_SYSCALL_TABLE_HOOK is not set

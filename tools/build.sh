@@ -61,7 +61,18 @@ fi
 # later olddefconfig FAITHFULLY PRESERVES the drop (paid for 2026-12-24,
 # build-3 AND build-4 logs: "Value requested for CONFIG_LTO_CLANG not in
 # final .config"). One env prefix everywhere, no exceptions.
-echo ">> merging ksu.fragment over the base (merge-only; resolution follows with the LLVM=1 vars on the make command line)"
+# KSU lane (2026-12-25): next = the recipe of record (KernelSU-Next
+# v3.4.0-legacy manual hooks — the community-verified class); v095 =
+# the documented fallback. The class picks the config gate below and
+# the pinned version overrides on the make line (KernelSU-Next's
+# kernel/Kbuild reads them; the history-fetch disable in
+# integrate.sh pairs with these — version metadata comes from the
+# RECIPE, never from git history at build time).
+KSU_CLASS="${KSU_CLASS:-next}"
+KSU_NEXT_VERSION_OVERRIDE=33306
+KSU_NEXT_VERSION_TAG_OVERRIDE="v3.4.0-legacy-pixel5"
+
+echo ">> merging $FRAG over the base (merge-only; resolution follows with the LLVM=1 vars on the make command line)"
 # 2026-12-24 ROOT FIX: this tree's OWN Makefile carries the LLVM toolchain
 # block (CC=clang LD=ld.lld AR=llvm-ar ... gated on `ifneq ($(LLVM),)`;
 # the else-branch = GNU ld-2.27 + the gcc wrapper). Makefile assignments
@@ -95,11 +106,21 @@ ARCH=arm64 LLVM=1 CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gn
 if [ -n "${ALLOW_ROOTLESS:-}" ]; then
   echo ">> ALLOW_ROOTLESS=1 — the KSU gate is SKIPPED for this test rung"
 else
-  for sym in CONFIG_KSU CONFIG_KPROBES CONFIG_KPROBE_EVENTS; do
-    grep -q "^$sym=y" .config \
-      || { echo "!! $sym did not survive the config merge — aborting" >&2; exit 1; }
-  done
-  echo ">> config gate passed (KSU + kprobes present)"
+  if [ "$KSU_CLASS" = next ]; then
+    # The manual-hook class: KSU built-in + manual hooks (kprobes stay
+    # OFF exactly as stock ships them — the minimal-delta lane).
+    for sym in CONFIG_KSU CONFIG_KSU_MANUAL_HOOK; do
+      grep -q "^$sym=y" .config \
+        || { echo "!! $sym did not survive the config merge — aborting" >&2; exit 1; }
+    done
+  else
+    # The v095 kprobe lane's gate (original).
+    for sym in CONFIG_KSU CONFIG_KPROBES CONFIG_KPROBE_EVENTS; do
+      grep -q "^$sym=y" .config \
+        || { echo "!! $sym did not survive the config merge — aborting" >&2; exit 1; }
+    done
+  fi
+  echo ">> config gate passed ($KSU_CLASS lane: KSU present)"
 fi
 
 echo ">> building (this is the long stage — the build host is modest by design)"
@@ -128,6 +149,8 @@ make -j"${JOBS:-$(nproc)}" \
   HOSTCC="clang" \
   CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
   KCFLAGS="-w" \
+  KSU_VERSION_OVERRIDE="$KSU_NEXT_VERSION_OVERRIDE" \
+  KSU_VERSION_TAG_OVERRIDE="$KSU_NEXT_VERSION_TAG_OVERRIDE" \
   Image \
   || { echo "!! make failed" >&2; exit 1; }
 

@@ -1,3 +1,10 @@
+# SUPERSEDED 2026-12-25: this fragment = the v0.9.5 kprobe FALLBACK lane
+# (KSU_CLASS=v095) — NOT the recipe of record. The ThinLTO/CFI lines and
+# the orphaned-device inline set below are PRE-SOLVE parks (dead: the
+# stock-shape full-LTO base boots; the vermagic trick loads the stock
+# vendor modules, so inlining is unnecessary). If the v095 lane ever
+# fires, rebase this onto test-stockshape.fragment (drop the parks,
+# keep the kprobe trio + CONFIG_KSU=y) and rename accordingly.
 # KernelSU v0.9.5 fragment — rides ON TOP of the base config.
 # 2026-12-24 REBASE: the base is now stock-base.cfg (the device's OWN
 # shipping config, extracted live: adb shell "zcat /proc/config.gz" >
