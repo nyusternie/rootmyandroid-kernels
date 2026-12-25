@@ -13,15 +13,23 @@ MODDIR=${0%/*}
 DE=/data/system_de/rma/bootanimation.zip
 log -t rma_bootanim "post-fs-data start"
 mkdir -p /data/system_de/rma
-cp "$MODDIR/bootanimation.zip" "$DE" || { log -t rma_bootanim "DE cp FAILED"; exit 0; }
-chmod 644 "$DE"
-# THE label: system_file:s0 = the STOCK animation's own label -
-# the bootanim domain is authorized for it BY DEFINITION.
-# (system_data_file:s0 = AVC-denied live 2026-12-25: avc denied
-# { read } scontext=u:r:bootanim:s0 tcontext=u:object_r:
-# system_data_file:s0 - the anim played stock instead. Never use it.)
-chcon u:object_r:system_file:s0 "$DE" 2>/dev/null
-log -t rma_bootanim "DE asset staged $(stat -c %s "$DE")"
+# SKIP-IF-UNCHANGED + ATOMIC MOVE: in steady state (same asset) ZERO
+# writes happen - the DE file is guaranteed intact whenever the
+# kernel hook's open fires (the 2026-12-25 update-apply boot served
+# ENOENT at t=3.18s: never again). On change: temp+mv = atomic.
+if ! cmp -s "$MODDIR/bootanimation.zip" "$DE"; then
+  cp "$MODDIR/bootanimation.zip" "$DE.tmp" \
+    || { log -t rma_bootanim "DE cp FAILED"; exit 0; }
+  mv -f "$DE.tmp" "$DE"
+  chmod 644 "$DE"
+  # THE label: system_file:s0 = the STOCK animation's own label -
+  # the bootanim domain is authorized for it BY DEFINITION.
+  # (system_data_file:s0 = AVC-denied live 2026-12-25: avc denied
+  # { read } scontext=u:r:bootanim:s0 tcontext=u:object_r:
+  # system_data_file:s0 - the anim played stock instead. Never use it.)
+  chcon u:object_r:system_file:s0 "$DE" 2>/dev/null
+  log -t rma_bootanim "DE asset staged $(stat -c %s "$DE")"
+fi
 mount -o bind "$DE" /product/media/bootanimation-dark.zip \
   && log -t rma_bootanim "dark bind OK" \
   || log -t rma_bootanim "dark bind FAILED"

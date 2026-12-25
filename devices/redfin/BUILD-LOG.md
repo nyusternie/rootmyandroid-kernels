@@ -293,3 +293,32 @@ admin plan §23-era session banks):
   instrumented builds all died, the clean one booted; dbg prints in
   do_sys_open paths on this tree are fatal) + the 0005 substitute
   repointed at the DE path. The deterministic boot-time vehicle.
+
+## 2026-12-26 — PRODUCT COMPLETE: the branded boot, deterministic + permanent
+
+- **Build-38 FLASHED to boot_b** (replaces v0.1.0 on the dev phone) —
+  the hook kernel is the permanent boot. Owner-verified THREE times
+  (two memory boots + the permanent flash): the branded animation at
+  true boot time, receipts `bootanim: serving /data/system_de/rma/
+  bootanimation.zip (N bytes)` at t≈3.0s every time.
+- **The ENOENT lesson (the module-update boot)**: ksud's update-apply
+  boot delayed the /data path past the anim's 3.18s open → the hook
+  failed open (stock, one boot, no white screen). Fix shipped: the
+  module script is now SKIP-IF-UNCHANGED + atomic temp+mv — in steady
+  state the DE asset file is never written, so it is guaranteed
+  intact whenever the hook's open fires.
+- **The asset pass 2 (owner design review)**: the icon's dark tile
+  stripped (the glow sprite had been rendering the TILE's rounded
+  square as a green halo = the "borders"), icon halved (1000px →
+  500px class render). New zip 7,299,598 B. Generator updated in the
+  media repo (the tile-strip flood fill preserves the robot's own
+  dark interior details).
+- **The honest residual (fail-open)**: a boot where /data mounts
+  unusually late plays the stock animation for that one boot (the
+  hook finds nothing → passthrough). No hang, no white screen, next
+  boot branded. Empirically 3-for-3 branded boots on the product.
+- **Release: rootmyandroid-redfin-v26.12.26** — the complete package:
+  the hook kernel boot image + the race-proof module (final asset).
+  The v26.12.25 release's "including the boot-time play" claim is
+  corrected there (the module alone = the asset delivery + manual/
+  anytime path; boot-time = the kernel hook's doing).
