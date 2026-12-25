@@ -1,0 +1,39 @@
+# Source pin — crosshatch (Pixel 3 blueline / Pixel 3 XL crosshatch,
+# board family crosshatch — sdm845). DEVICE #2, the repeatability proof.
+#
+# TREE-VERIFIED 2026-12-26 (the android12 branch = the Pixel 3's last
+# OS line; ls-remote: exactly ONE android12 branch, no -qpr children).
+# The stock kernel banner commit (the redfin-style exact-source pin)
+# is read from the PHONE when it connects: `uname -r` names g<hash> —
+# verify it sits on this branch and re-pin to it.
+#
+# TOOLCHAIN ORACLE (build.config.common + build.config.bluecross,
+# read from the tree 2026-12-26): clang-r416183b (the tree's OWN pin
+# — the SAME compiler the redfin community recipe uses and the build
+# container already carries) + CROSS_COMPILE aarch64-linux-android-
+# (GCC-4.9 binutils, also already in the container). BUILD_INITRAMFS=1,
+# BRANCH=android-msm-pixel-4.9, STOP_SHIP_TRACEPRINTK=1,
+# POST_DEFCONFIG_CMDS=check_defconfig.
+#
+# BUILD TARGETS (build.config FILES): Image.gz / Image.lz4 / dtbo.img
+# + the standalone dtbs (sdm845-v2.dtb, sdm845-v2.1.dtb).
+# CONFIG_BUILD_ARM64_APPENDED_DTB_IMAGE=y — the dtb is APPENDED to
+# the image (the qcom 4.9 style). The stock boot.img unpack (when the
+# phone connects) = the final say on the boot-header version (2018
+# device: v0/v1 era — our mkbootimg-v3.py is the v3 tool; a v1 mode
+# or the era mkbootimg is a pipeline work item).
+#
+# THE WLAN MODULE (the vendor-module trap, redfin lesson applied):
+# build.config names EXT_MODULES=private/msm-google-modules/wlan/
+# qcacld-3.0 (wlan.ko, the ONLY UNSTRIPPED_MODULE) — the module
+# source is NOT in kernel/msm; it lives in kernel/msm-extra. The
+# matching android12 branch EXISTS:
+#   android-msm-crosshatch-4.9-android12 @ 11cdada7 (msm-extra)
+# Recipe: fetch BOTH repos, build wlan.ko against OUR kernel, ship
+# it (a KernelSU module carries the replacement) — the stock wlan.ko
+# is vermagic-locked to the stock kernel; a custom kernel without
+# its own wlan.ko loses wifi.
+UPSTREAM_URL=https://android.googlesource.com/kernel/msm
+UPSTREAM_BRANCH=android-msm-crosshatch-4.9-android12
+UPSTREAM_COMMIT=862f51bac900c4b8a6e31792369e588bb395b8a3
+DEFCONFIG=b1c1_defconfig
