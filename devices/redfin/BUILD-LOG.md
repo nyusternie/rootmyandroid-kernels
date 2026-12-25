@@ -154,3 +154,63 @@ The first KernelSU kernel from this pipeline, live on the device:
   boot), the release packaging (boot.img + recipe + tag
   rootmyandroid-redfin-v0.1.0 + GitHub Release per the
   binaries-never-in-repos law), then the Pixel 3 (crosshatch) lane.
+
+---
+
+## §6 — THE PERMANENT FLASH — CLOSED 2026-12-25 (the release rung)
+
+**BOOT_B = OUR KERNEL. ROOT SURVIVES POWER CYCLES.** Reboot-verified
+twice: `uname -r` = 4.19.278-g7b0944645172-ab10812814-dirty,
+`sys.boot_completed=1`, `su -c id` = uid=0(root) context=u:r:ksu:s0.
+
+### The release artifact
+
+`boot-rootmyandroid-v0.1.0.img` — 100,663,296 B (full partition),
+sha256 caadff4c622e324518c92cc971d196c74a9480e7e6d022d23e99c692d8de6b8b.
+Structure: our v3 boot image (kernel 12,026,087 lz4 + stock recovery
+ramdisk 2,045,801) at offset 0, zero padding, the FACTORY vbmeta
+block (2,368 B, Google key + signature, STALE factory digest per the
+Magisk recipe) at offset 14,082,048, the factory AvbFooter (patched:
+image_size + vbmeta_offset = 14,082,048) at the tail. Flash:
+`fastboot flash boot_b <image>`.
+
+### The partition-boot footer law (hard-won)
+
+- **Short composed images (head-only, no footer) CANNOT partition-boot
+  this device** — `fastboot boot` works (memory path never reads the
+  partition) but `fastboot flash` + reboot falls straight to the
+  bootloader. The bootloader requires the AVB footer to locate the
+  image on the partition path.
+- **The avbtool add_hash_footer with a fresh RSA key FAILS**: the
+  bootloader checks the vbmeta descriptor's PUBLIC KEY against the
+  expected (Google) key even unlocked — the hash itself is NOT
+  checked (orange state). avbtool-generated footers boot-loop into
+  recovery.
+- **THE WORKING RECIPE = THE MAGISK RECIPE**: copy the factory
+  vbmeta block + footer byte-identical (Google key, factory digest,
+  stale relative to content — verified: Magisk's own booted image
+  ships the stale factory digest fab4a486…), patch only the footer's
+  image_size + vbmeta_offset fields to the new content extent.
+
+### The failed-slot trap (the white-screen saga — NOT a kernel bug)
+
+A failed flash (the footer-less attempts) marks the SLOT failed in
+the bootloader's own storage (misc-erased + set_active do NOT touch
+it). Every subsequent boot lands in the recovery "Cannot load
+Android system" UI; its **[Try again]** runs a special rescue-flow
+boot (its own boot flags) — **OUR KERNEL WHITE-SCREEN-DIED ONLY IN
+THAT RESCUE FLOW**; every healthy-slot normal boot of the same image
+works perfectly. The cure for a wedged state: restore FULL stock
+(boot + vbmeta), then one clean reboot (a TWRP memory-boot's `adb
+reboot` suffices) — the successful stock boot marks the slot healthy
+— then flash our image and boot NORMALLY. Do not chase footers or
+vbmeta flags before checking whether the slot itself is simply
+marked failed.
+
+Red herrings ruled out along the way (all live-tested): the misc
+erase (the Pixel keeps A/B state in the bootloader's own storage —
+zeroed misc did not cause the loop); the empty/flagged vbmeta flash
+(reverted to factory vbmeta; unnecessary); the SELinux "Could not
+set SELinux context" adbd crash in recovery (STOCK kernels show it
+too — environmental to the user-build recovery, not ours);
+`fastboot set_active b` (claims OKAY, did not heal the failed slot).
