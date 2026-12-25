@@ -89,9 +89,25 @@ PYEOF
     ln -s ../KernelSU-Next/kernel drivers/kernelsu
     echo ">> drivers/kernelsu -> ../KernelSU-Next/kernel symlinked"
   fi
-  grep -q 'obj-\$(CONFIG_KSU) += kernelsu/' drivers/Makefile \
-    || { printf '\nobj-$(CONFIG_KSU) += kernelsu/\n' >> drivers/Makefile
-         echo ">> drivers/Makefile wired (obj-\$(CONFIG_KSU) += kernelsu/)"; }
+  # The wiring (their build.py lines 50-54 semantics + ONE kbuild fix
+  # we must carry): `obj-$(CONFIG_KSU) += kernelsu/` degrades to `obj-`
+  # at make-mrproper time (no .config → CONFIG_KSU empty), and
+  # Makefile.clean:30 descends into empty-suffix (subdir-) entries —
+  # the clean then hits KernelSU-Next/kernel/Kbuild, which is not
+  # clean-compatible (paid for live, build-34 first launch). The
+  # ifeq-guarded form preserves the exact build-time semantics
+  # (obj-y += kernelsu/ when CONFIG_KSU=y) while staying invisible
+  # to the clean descent. Self-healing: an old-form line migrates.
+  if grep -q 'ifeq (\$(CONFIG_KSU),y)' drivers/Makefile \
+     && grep -q 'obj-y += kernelsu/' drivers/Makefile; then
+    echo ">> drivers/Makefile wired (ifeq-guarded) ✓"
+  elif grep -q 'obj-\$(CONFIG_KSU) += kernelsu/' drivers/Makefile; then
+    sed -i 's|obj-\$(CONFIG_KSU) += kernelsu/|ifeq (\$(CONFIG_KSU),y)\nobj-y += kernelsu/\nendif|' drivers/Makefile
+    echo ">> drivers/Makefile rewired: old-form line → ifeq-guarded"
+  else
+    printf '\nifeq (\$(CONFIG_KSU),y)\nobj-y += kernelsu/\nendif\n' >> drivers/Makefile
+    echo ">> drivers/Makefile wired (ifeq (\$(CONFIG_KSU),y): obj-y += kernelsu/)"
+  fi
   grep -q 'source "drivers/kernelsu/Kconfig"' drivers/Kconfig \
     || { printf '\nsource "drivers/kernelsu/Kconfig"\n' >> drivers/Kconfig
          echo ">> drivers/Kconfig wired (source drivers/kernelsu/Kconfig)"; }
