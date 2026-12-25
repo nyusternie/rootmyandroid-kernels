@@ -124,6 +124,8 @@ make -j"${JOBS:-$(nproc)}" \
   LLVM=1 \
   CROSS_COMPILE=aarch64-linux-android- \
   CLANG_TRIPLE=aarch64-linux-gnu- \
+  CC="clang --target=aarch64-linux-gnu-" \
+  HOSTCC="clang"
   CROSS_COMPILE_ARM32=arm-linux-androideabi- \
   KCFLAGS="-w" \
   Image
