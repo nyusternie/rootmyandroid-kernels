@@ -65,3 +65,39 @@ module packaging included) was built and preserved by the asset lane;
 the generator is a ~60-line PIL script (rendered from the brand SVG,
 seamless sin()-phased loop). Format verified against the pulled stock
 animation's own geometry and token layout.
+
+## The live finding that picks the mechanism (2026-12-25)
+
+With the rooted phone in hand, the stock reader's behavior was measured
+directly (manual `bootanimation` launch + /proc forensics):
+
+- the zip is opened read-only (fd observed live) — on a dark-mode
+  device it is **/product/media/bootanimation-dark.zip** (3,725,631 B;
+  the light variant /product/media/bootanimation.zip is 2,431,277 B);
+- the fd's file position NEVER moves (`pos: 0` across the run) and the
+  process `rchar` stays flat — **the zip is consumed via mmap**
+  (`r--s` shared mappings appear in /proc/<pid>/maps; 363 vma
+  fragments), not read(2);
+- therefore a read_iter proxy can never see the animation bytes —
+  **the v0.2.0 vehicle is an OPEN-TIME REDIRECT, not a read proxy**.
+
+## The open-redirect design (patches 0004 + 0005)
+
+`do_sys_open()` (the manual-hook lane, CONFIG_KSU-gated) calls
+`ksu_handle_bootanim_open(&f)` after `do_filp_open()` succeeds. The
+handler: if the resolved path is one of the two stock zips AND
+`/data/local/rma/bootanimation.zip` exists, the opened file is
+**swapped for the substitute** — opened with KernelSU's authorized
+credentials (the bootanim task has no /data/local permissions), and
+the stock file's SELinux file_security blob is copied onto the
+substitute so every downstream check (mmap of the fd) sees the label
+the bootanim domain is already authorized for. fstat, mmap and reads
+then all operate on the substitute's own inode and address_space —
+no size or offset adjustment is ever needed. No substitute → stock
+passthrough (fail-open).
+
+User experience: drop our animation zip at
+`/data/local/rma/bootanimation.zip` → the boot shows our animation;
+remove it → stock. The animation asset (1080x2280 @ 60fps,
+ZIP_STORED, desc.txt token-shape-verified) is built and preserved by
+the asset lane; a v0.2.0 package step ships it beside the boot image.

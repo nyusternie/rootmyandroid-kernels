@@ -158,7 +158,7 @@ PATCHES="$HERE/devices/$DEVICE/patches"
 # on a mid-build source mutation (their flow ships SKIP_MRPROPER=1
 # two-pass incrementals; ours = deterministic single-pass — the patch
 # replaces the surprise).
-for p in "$PATCHES"/*.patch "$NPATCH"/000[13]-*.patch; do
+for p in "$PATCHES"/*.patch "$NPATCH"/000[134]-*.patch; do
   [ -e "$p" ] || continue
   if git apply --check "$p" 2>/dev/null; then
     git apply "$p"
