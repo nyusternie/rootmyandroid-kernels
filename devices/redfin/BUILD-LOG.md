@@ -214,3 +214,33 @@ zeroed misc did not cause the loop); the empty/flagged vbmeta flash
 set SELinux context" adbd crash in recovery (STOCK kernels show it
 too — environmental to the user-build recovery, not ours);
 `fastboot set_active b` (claims OKAY, did not heal the failed slot).
+
+## The v0.2.0 boot-animation lane (2026-12-25)
+
+- **The mmap finding:** the stock animation reader consumes the zip
+  via mmap (fd pos frozen, r--s mappings live-observed) — a read_iter
+  proxy can never see it. The vehicle = the open-time redirect
+  (patches 0004 + 0005, this repo).
+- **PROVEN on the clean build-35:** memory-booted, the redirect fired
+  live ("stock animation open, trying substitute" → "serving
+  /data/local/rma/bootanimation.zip (9705930 bytes)") and the custom
+  animation played. Fail-open verified both ways (no substitute =
+  stock passthrough, no crash).
+- **THE INCREMENTAL-BUILD LAW, re-proven the hard way:** three
+  diagnostic builds made as raw incremental makes (no mrproper)
+  PANICKED at boot, and the fastboot memory-boot path silently fell
+  back to the flashed slot — every "silent" test ran on the WRONG
+  kernel (the v0.1.0 slot image, which contains no bootanim code).
+  The tell: the running kernel's build stamp matched the flashed
+  v0.1.0 artifact's own extracted stamp, not the dbg build's.
+  Diagnostic kernels go through tools/build.sh (mrproper), no
+  exceptions; and EVERY fastboot-boot test opens by verifying the
+  running kernel's identity (extract the artifact's "SMP PREEMPT"
+  stamp from the lz4'd kernel section first, then compare uname -v —
+  incremental builds inherit version.o's stale stamp, so the
+  artifact cross-check is the gate).
+- **Open:** whether the BOOT-TIME (t≈3s) animation open crosses
+  do_sys_open at all (it showed no redirect lines even on the
+  firing boot) — the instrumented clean build (call-site print)
+  answers it; then the dbg prints strip and the release build ships
+  0004+0005 only.
