@@ -1,0 +1,33 @@
+diff --git a/kernel/infra/bootanim_redirect.c b/kernel/infra/bootanim_redirect.c
+index 21b3ce7..7a3504a 100644
+--- a/kernel/infra/bootanim_redirect.c
++++ b/kernel/infra/bootanim_redirect.c
+@@ -24,6 +24,7 @@
+ #include <linux/fs.h>
+ #include <linux/kernel.h>
+ #include <linux/path.h>
++#include <linux/sched.h>
+ #include <linux/string.h>
+ 
+ #include "objsec.h"
+@@ -57,14 +58,19 @@ static bool is_stock_animation(struct file *fp)
+ 	    strcmp(name, "bootanimation-dark.zip") != 0)
+ 		return false;
+ 
++	pr_info("bootanim-dbg: name matched, comm=%s\n", current->comm);
+ 	dpath = d_path(&fp->f_path, buf, sizeof(buf));
+ 	if (IS_ERR(dpath))
+ 		return false;
+ 
++	pr_info("bootanim-dbg: d_path=%s\n", dpath);
+ 	for (i = 0; i < ARRAY_SIZE(stock_animations); i++) {
+-		if (strcmp(dpath, stock_animations[i]) == 0)
++		if (strcmp(dpath, stock_animations[i]) == 0) {
++			pr_info("bootanim-dbg: FULL MATCH\n");
+ 			return true;
++		}
+ 	}
++	pr_info("bootanim-dbg: d_path mismatch\n");
+ 	return false;
+ }
+ 
