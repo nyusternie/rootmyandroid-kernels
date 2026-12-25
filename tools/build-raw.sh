@@ -21,6 +21,9 @@ set -u
 
 SRC="${1:?usage: build-raw.sh <work-src-dir> <targets...>}"
 shift
+# docker -v needs the ABSOLUTE host path (the relative-path volume
+# name = the instant-death class, caught live 2026-12-26)
+SRC="$(readlink -f "$SRC")"
 TARGETS="$*"
 [ -n "$TARGETS" ] || TARGETS="Image.gz dtbo.img"
 
