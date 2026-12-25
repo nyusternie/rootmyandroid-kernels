@@ -20,8 +20,12 @@ DEFCONFIG="${2:-$(source "$HERE/devices/$DEVICE/source.pin" >/dev/null 2>&1; ech
 cd "$WORK/src"
 # The KSU-dir guard: mandatory for product builds, bypassed by the
 # ALLOW_ROOTLESS test class (the virgin-tree discriminator build).
-[ -d KernelSU ] || [ -n "${ALLOW_ROOTLESS:-}" ] \
-  || { echo "!! run integrate.sh first" >&2; exit 1; }
+# 2026-12-25: class-aware — the next lane stages KernelSU-Next (not
+# KernelSU); either marker satisfies the guard.
+if [ -z "${ALLOW_ROOTLESS:-}" ]; then
+  [ -d KernelSU ] || [ -d KernelSU-Next ] \
+    || { echo "!! run integrate.sh first" >&2; exit 1; }
+fi
 
 # CLEAN-TREE GUARANTEE (paid for 2026-12-24, the build-5 4-minute
 # "rebuild"): make reuses objects across toolchain swaps when the
