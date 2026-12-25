@@ -101,3 +101,31 @@ User experience: drop our animation zip at
 remove it → stock. The animation asset (1080x2280 @ 60fps,
 ZIP_STORED, desc.txt token-shape-verified) is built and preserved by
 the asset lane; a v0.2.0 package step ships it beside the boot image.
+
+## THE VEHICLE VERDICT (2026-12-25) — the KSU module bind-mount WINS
+
+The kernel-hook open-redirect (patches 0004/0005) fired and served the
+substitute on its one clean boot — but boot-time branding could not be
+proven through it, and the whole approach requires a custom kernel.
+
+The shipped vehicle = a standard KernelSU-Next MODULE:
+
+- `post-fs-data.sh` bind-mounts the branded zip over BOTH stock paths
+  (`/product/media/bootanimation{,-dark}.zip`) BEFORE the bootanimation
+  service opens them. A bind mount redirects at the VFS level — every
+  open path (open/mmap, boot-time, manual, any process) sees the
+  substituted inode.
+- PROVEN LIVE on the released v0.1.0 kernel: manual launch (logcat:
+  "loaded successfully" + "Playing files = .../part0", zero AVC
+  denials) AND the boot-time play across a real reboot (the module's
+  mount survived + the early-boot BootAnimation process played our
+  asset).
+- Fail-open: mount failure = the stock animation simply plays.
+- Install on any v0.1.0+ kernel via the KernelSU manager — no reflash.
+
+The asset (9.7 MB animation zip) builds from the media repo via
+`tools/module-build.sh`; release zips go to GitHub Releases only.
+
+Kernel patches 0004/0005 remain as the documented in-kernel
+alternative (the SELinux file_security blob-copy technique is
+reference-worthy), but the module is the shipped design.
