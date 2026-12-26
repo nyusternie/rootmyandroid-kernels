@@ -1,0 +1,48 @@
+--- a/kernel/manager/apk_sign.c
++++ b/kernel/manager/apk_sign.c
+@@ -191,7 +191,7 @@
+ 		}
+ 
+ 		pos = file_size - search_size;
+-		kernel_read(fp, eocd_buffer, search_size, &pos);
++		ksu_kernel_read_compat(fp, eocd_buffer, search_size, &pos);
+ 
+ 		if (search_size >= eocd_min_size) {
+ 			long j;
+--- a/kernel/manager/throne_tracker.c
++++ b/kernel/manager/throne_tracker.c
+@@ -3,6 +3,7 @@
+ #include "linux/cred.h"
+ #include "linux/namei.h"
+ #include "util.h"
++#include "compat/kernel_compat.h" // 4.9: ksu_kernel_read_compat for the old kernel_read signature
+ #include <linux/err.h>
+ #include <linux/fs.h>
+ #include <linux/list.h>
+@@ -298,13 +299,13 @@
+ 	loff_t line_start = 0;
+ 	char buf[KSU_MAX_PACKAGE_NAME];
+ 	for (;;) {
+-		ssize_t count = kernel_read(fp, &chr, sizeof(chr), &pos);
++		ssize_t count = ksu_kernel_read_compat(fp, &chr, sizeof(chr), &pos);
+ 		if (count != sizeof(chr))
+ 			break;
+ 		if (chr != '\n')
+ 			continue;
+ 
+-		count = kernel_read(fp, buf, sizeof(buf) - 1, &line_start);
++		count = ksu_kernel_read_compat(fp, buf, sizeof(buf) - 1, &line_start);
+ 		if (count <= 0) {
+ 			break;
+ 		}
+--- a/kernel/runtime/ksud_integration.c
++++ b/kernel/runtime/ksud_integration.c
+@@ -134,7 +134,7 @@
+ 		goto out_close_file;
+ 	}
+ 
+-	r = kernel_read(f, module_rc_buf, fsize, &pos);
++	r = ksu_kernel_read_compat(f, module_rc_buf, fsize, &pos);
+ 
+ 	if (r <= 0) {
+ 		pr_err("module rc: read failed: %zd\n", r);

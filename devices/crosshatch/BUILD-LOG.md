@@ -164,5 +164,61 @@ context=u:r:ksu:s0.
   diagnosis in one read.
 - **The debug wires = NOT recipe** (ksu_trace.c/h, ten call sites,
   the Kbuild line, the dump branch — uncommitted on the build host
-  by design): revert after the diagnosis; the recipe remains
-  0001-0007 + the config fragment.
+  by design): revert after the diagnosis; the recipe = 0001-0008 +
+  the config fragment (0008 tracked in the same pass).
+- **BUILD-7 FLASHED + THE TRACER READ = THE DIAGNOSIS** (next
+  session, same rung): the v0.7 flash (id `d89a5f3052e1fd1c…`,
+  roundtrip byte-identical, cmdline clean) + the owner's USB tap +
+  the manager open + `/data/local/tmp/tracer` returned the full
+  ring. THE TRACER CONTRACT LAW (paid for): the KSU
+  reboot-transport's syscall return is ALWAYS -EPERM for
+  unprivileged callers — the hook site DISCARDS the handler's
+  return and the syscall falls through to the capability check;
+  the reply rides the USER BUFFER (the fd-install task_work reply
+  works the same way). Tracer v1 bailed on the -1 ("super call
+  rejected") and never looked at the buffer — the -1 was the
+  NORMAL transport contract, not a rejection. v2 ignores the
+  return + prints the buffer. Third instance of the
+  harness-contract class: verify the harness before blaming the
+  kernel (the fastboot-fallback phantom boots + the incremental
+  frankenbuilds were the first two).
+- **THE RING'S VERDICT**: post_fs_data entered ✓ (the second_stage
+  exec hook WORKS — suspect exonerated) · the throne scan
+  enumerated the manager APK ✓ · packages.list opened ✓ ·
+  **`verdict=0` on the manager** (is_manager_apk REJECTED the
+  real manager) · `install: uid=10207 allowed=0` ·
+  manager_appid=-1, boot_completed=0, ksud_present=0.
+- **THE ROOT CAUSE — four type-confused kernel_read() calls on
+  the 4.9 old signature**: KSU-Next's newer code calls the NEW
+  (4.14+) `kernel_read(file, buf, count, pos)`; 4.9's prototype
+  is `kernel_read(file, loff_t offset, char *addr, size_t
+  count)`. The calls compiled (pointer↔integer warnings) and
+  type-scramble at runtime: the buffer pointer becomes the FILE
+  OFFSET, the size becomes the BUFFER. Four sites, all named by
+  the ring: `apk_sign.c:194` (the EOCD buffered search — THE
+  manager-verification killer: the scan searched uninitialized
+  kvmalloc memory → "cannot find eocd" → verdict=0 for every APK
+  including the manager), `throne_tracker.c:301/:307` (the
+  packages.list byte-reader), `ksud_integration.c:137` (the
+  module rc reader). 0006 routed seven sites but missed these
+  four (they sit inside KSU-Next's newer EOCD-optimization +
+  list-reader code). On 4.19 the identical lines are CORRECT —
+  the redfin diff showed the ONLY delta was the 0005/0006
+  compat.
+- **THE FIX = patches-next/0008-next-kernel-read-49-compat.patch**
+  (machine-generated, 4 hunks, $NEXT-relative paths; reverse-check
+  PASS on the patched tree = the *next* loop's idempotency
+  contract): the four calls routed through ksu_kernel_read_compat
+  + the missing compat include in throne_tracker.c. The gate chain
+  verified in source: `allowed_for_su() = is_manager() ||
+  allowlist` (supercall/perm.c:30) — so verdict=1 →
+  ksu_set_manager_appid(10207) → the fd-install gate passes →
+  the manager pairs. integrate.sh's kernel-repo glob widened
+  000[134] → 000[1347] (0007 had been applied by hand during
+  the build cycle — a fresh plant would have missed it; 0008
+  rides the *next* loop by name).
+- **BUILD-8** = the 0008 fix build (the loop, the debug wires
+  still in — they are this rung's verification instrument):
+  expect the manager to pair ("Working — v3.4.0-legacy-pixel5
+  (33306-5)") → the grant test (`su -c id` → uid=0
+  context=u:r:ksu:s0) → THEN the wire revert + the release.
