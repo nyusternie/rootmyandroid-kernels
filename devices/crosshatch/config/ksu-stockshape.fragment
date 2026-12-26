@@ -1,0 +1,21 @@
+# KernelSU-Next legacy fragment — the crosshatch (Pixel 3) recipe.
+# Rides ON TOP of b1c1_defconfig (the stock's own defconfig, verified
+# against the extracted stock boot image). The redfin ksu-stockshape
+# semantics carried over; redfin-specific lines (compat-vdso pair,
+# pl011 oracle) are dropped — this fragment carries ONLY the delta:
+#   - the stock-matched vermagic string (the vendor wlan module gate,
+#     proven live 2026-12-26: `wlan` 9,609,216 B loads on our kernel)
+#   - LOCALVERSION_AUTO off (container has no git; bare banner otherwise)
+#   - TRIM_UNUSED_KSYMS off (the stock config demands Google-internal
+#     whitelist paths; the vermagic vendor-module trick also wants the
+#     full export set)
+#   - the KSU-Next manual-hooks delta (the community-verified class,
+#     same as redfin build-34: minimal instrumentation delta, stock
+#     exported symbol CRCs preserved so vendor modules keep loading)
+CONFIG_LOCALVERSION="-g862f51bac900-ab7613625"
+# CONFIG_LOCALVERSION_AUTO is not set
+# CONFIG_TRIM_UNUSED_KSYMS is not set
+CONFIG_KSU=y
+CONFIG_KSU_MANUAL_HOOK=y
+# CONFIG_KSU_KPROBES_HOOK is not set
+# CONFIG_KSU_SYSCALL_TABLE_HOOK is not set
