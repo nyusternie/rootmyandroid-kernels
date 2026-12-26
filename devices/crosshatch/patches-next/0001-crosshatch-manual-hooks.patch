@@ -126,10 +126,10 @@ index 20127c1d..16640fbb 100644
  {
  	/* Is this a proxy for a mount namespace? */
 diff --git a/fs/open.c b/fs/open.c
-index f2b82c46..75232aa8 100644
+index f2b82c46..976e80e0 100644
 --- a/fs/open.c
 +++ b/fs/open.c
-@@ -360,8 +360,16 @@ SYSCALL_DEFINE4(fallocate, int, fd, int, mode, loff_t, offset, loff_t, len)
+@@ -360,6 +360,11 @@ SYSCALL_DEFINE4(fallocate, int, fd, int, mode, loff_t, offset, loff_t, len)
   * We do this by temporarily clearing all FS-related capabilities and
   * switching the fsuid/fsgid around to the real ones.
   */
@@ -140,12 +140,17 @@ index f2b82c46..75232aa8 100644
 +
  SYSCALL_DEFINE3(faccessat, int, dfd, const char __user *, filename, int, mode)
  {
+ 	const struct cred *old_cred;
+@@ -369,6 +374,9 @@ SYSCALL_DEFINE3(faccessat, int, dfd, const char __user *, filename, int, mode)
+ 	struct vfsmount *mnt;
+ 	int res;
+ 	unsigned int lookup_flags = LOOKUP_FOLLOW;
 +#ifdef CONFIG_KSU
 +	ksu_handle_faccessat(&dfd, &filename, &mode, NULL);
 +#endif
- 	const struct cred *old_cred;
- 	struct cred *override_cred;
- 	struct path path;
+ 
+ 	if (mode & ~S_IRWXO)	/* where's F_OK, X_OK, W_OK, R_OK? */
+ 		return -EINVAL;
 diff --git a/fs/read_write.c b/fs/read_write.c
 index 90123126..19e5849f 100644
 --- a/fs/read_write.c
