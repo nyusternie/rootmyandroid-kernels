@@ -160,3 +160,23 @@ The asset (9.7 MB animation zip) builds from the media repo via
 The module ships for manual/anytime branding + as the ASSET
 DELIVERY vehicle (the DE copy + the label) that the kernel hook's
 substitute consumes — both vehicles read the same staged file.
+
+## Artifacts — REV 3 (2026-12-26, owner orders)
+
+The graphic is now **the app icon's hero render** — the Superman-cape
+superhero (media repo `tools/assets/hero-superman.jpg` 1024px ==
+`public/img/hero-su.webp` 880px, byte-verified same art; the source of
+every launcher icon per `apps/android/tools/gen-launcher-icons.py`).
+Owner orders verbatim: "i want the APP ICON THE ONE WITH THE SUPERMAN
+CAPE" + "THAT ICON NEEDS TO BE RETIRED, SO IT IS NEVER USED AGAIN" —
+**the diamond-SU icon.svg robot (the rev-1 graphic) is RETIRED, never
+used again.** Rev 3 renders the 664x585 robot (border-flood extracted
+from the dark-navy field, connected-only so the enclosed interior
+details survive), downscaled 0.75x to the approved display proportion
+(440px-class), same motion: 60-frame fade+scale-in intro, 60-frame
+breathing-glow loop, stock token-shape desc.txt, ZIP_STORED, 60fps
+1080x2280. 120 frames, ~20.4 MB. Generator: `tools/bootanim-gen.py`
+(the recipe — recipe-only law). Deployed + owner-approved live on
+redfin 2026-12-26 (module v26.12.26/20261226, staged DE + module
+copies; the first post-update boot can serve the prior content — the
+documented open-race; deterministic path = pre-stage the DE file).

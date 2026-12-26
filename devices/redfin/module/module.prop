@@ -1,6 +1,6 @@
 id=rma_bootanimation
 name=RMA Boot Animation
-version=v26.12.25
-versionCode=20261225
+version=v26.12.26
+versionCode=20261226
 author=RootMyAndroid
 description=Branded boot animation for rootmyandroid kernels (bind-mount vehicle).
