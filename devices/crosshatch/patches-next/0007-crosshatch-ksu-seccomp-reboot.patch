@@ -1,8 +1,8 @@
 diff --git a/kernel/seccomp.c b/kernel/seccomp.c
-index ac56ebff..11c484ea 100644
+index ac56ebff..ed8d22d0 100644
 --- a/kernel/seccomp.c
 +++ b/kernel/seccomp.c
-@@ -677,6 +677,20 @@ static int __seccomp_filter(int this_syscall, const struct seccomp_data *sd,
+@@ -677,8 +677,23 @@ static int __seccomp_filter(int this_syscall, const struct seccomp_data *sd,
  int __secure_computing(const struct seccomp_data *sd)
  {
  	int mode = current->seccomp.mode;
@@ -18,8 +18,11 @@ index ac56ebff..11c484ea 100644
 +	 * apps keep -EPERM for real reboots - only the KSU magic path
 +	 * answers.
 +	 */
-+	if (sd->nr == __NR_reboot)
-+		return 0;
  	int this_syscall;
  
++	if (sd && sd->nr == __NR_reboot)
++		return 0;
++
  	if (IS_ENABLED(CONFIG_CHECKPOINT_RESTORE) &&
+ 	    unlikely(current->ptrace & PT_SUSPEND_SECCOMP))
+ 		return 0;
