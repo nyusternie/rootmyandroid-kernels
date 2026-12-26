@@ -1,0 +1,25 @@
+diff --git a/kernel/seccomp.c b/kernel/seccomp.c
+index ac56ebff..11c484ea 100644
+--- a/kernel/seccomp.c
++++ b/kernel/seccomp.c
+@@ -677,6 +677,20 @@ static int __seccomp_filter(int this_syscall, const struct seccomp_data *sd,
+ int __secure_computing(const struct seccomp_data *sd)
+ {
+ 	int mode = current->seccomp.mode;
++
++	/*
++	 * RMA (crosshatch lane, 2026-12-26): KernelSU-Next's driver
++	 * install rides the reboot syscall with install magics
++	 * (uapi/supercall.h: KSU_INSTALL_MAGIC1/2 -> the reboot hook).
++	 * Android 13's app seccomp allows the reboot nr; Android 12's
++	 * blocks it (live receipt, the manager's ksud: "driver install
++	 * syscall was blocked by seccomp"). Let the nr through here:
++	 * the capability gate still stands inside the reboot path, so
++	 * apps keep -EPERM for real reboots - only the KSU magic path
++	 * answers.
++	 */
++	if (sd->nr == __NR_reboot)
++		return 0;
+ 	int this_syscall;
+ 
+ 	if (IS_ENABLED(CONFIG_CHECKPOINT_RESTORE) &&
