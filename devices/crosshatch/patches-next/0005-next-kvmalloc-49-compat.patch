@@ -1,0 +1,23 @@
+--- a/kernel/include/klog.h
++++ b/kernel/include/klog.h
+@@ -1,6 +1,20 @@
+ #ifndef __KSU_H_KLOG
+ #define __KSU_H_KLOG
+ 
++#include <linux/version.h>
++#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 12, 0)
++/* 4.9 compat (2026-12-26, crosshatch lane): kvmalloc/kvzalloc/kvfree
++ * landed in 4.12; this tree predates them. Every KSU file includes
++ * klog.h (their IWYU convention), so the compat macros ride here.
++ * Callers pass modest GFP_KERNEL sizes (policy payloads, apk-sign
++ * buffers): plain kmalloc is the 4.9-equivalent, kvfree = kfree
++ * (nothing is ever vmalloc'd through this path).
++ */
++#define kvmalloc(size, gfp) kmalloc(size, gfp)
++#define kvzalloc(size, gfp) kzalloc(size, gfp)
++#define kvfree(ptr) kfree(ptr)
++#endif
++
+ #include <linux/printk.h>
+ 
+ #ifdef pr_fmt
