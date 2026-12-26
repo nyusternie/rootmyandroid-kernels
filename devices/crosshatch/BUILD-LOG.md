@@ -55,3 +55,47 @@ boot, then the KSU-Next legacy integration rung.
 - Bootloader unlocked this session (owner-confirmed wallet seeds first; wipe
   accepted). Full pre-wipe backup taken: sdcard + adb backup (SMS/telephony,
   launcher) + app inventory; pipeline artifacts tarballed off-box.
+
+## BUILD-3 → BUILD-4 — the KernelSU integration ladder (2026-12-26, live-paid, all recipe-tracked)
+
+BUILD-3 = the first KSU-integrated kernel (v3.4.0-legacy-pixel5 @
+8869bd76, manual hooks): FLASHED + BOOTED + VERIFIED on the phone —
+uname `4.9.270-g862f51bac900-ab7613625+ #3 SMP PREEMPT Sat Dec 26
+04:23:40 UTC 2026`, the wlan vendor module LOADS, the KSU core init
+ran (its /data/adb/ksu dirs created; the welcome strings in-binary).
+The manager (KernelSU_Next_v3.4.2_33355-release.apk) showed
+"Unsupported | Not integrated" — **ROOT CAUSE FOUND: the transport**.
+The ksud installs its driver fd via the REBOOT syscall with magics
+(uapi/supercall.h KSU_INSTALL_MAGIC1/2 → our reboot hook); Android
+12's app-seccomp BLOCKS the reboot nr (Android 13 allows it — the
+same manager paired on the redfin/A13). The ksud log receipt:
+"driver install syscall was blocked by seccomp".
+
+**BUILD-4 (in flight at this writing)** = BUILD-3 + 0007: the 4.9's
+`__secure_computing()` (kernel/seccomp.c) returns 0 for `__NR_reboot`
+— the A13-equivalent policy; the capability gate inside the reboot
+path stands (apps keep -EPERM for real reboots).
+
+The full 4.9-integration error ladder, every rung a tracked recipe
+patch (patches-next/0001-0007) + the integrate.sh printf backslash
+bug (the literal `\$(CONFIG_KSU)` made the descent ifeq never fire —
+fixed, kernels commit lineage; the redfin's sed branch was correct):
+
+- 0001: 6-file manual-hooks (calls repositioned AFTER the C90 decl
+  blocks — the -Wdeclaration-after-statement wall, paid live twice)
+- 0002/0003: the seccomp-ABI carry-over + the 4.9 path_umount backport
+- 0004: 11 header-split shims (compiler_types, hex, pgtable, the
+  sched/* family, asm/set_memory→cacheflush, uapi mount+sched/types)
+- 0005: apk_sign.c + kernel_compat.h (kvmalloc lives in THEIR layer)
+- 0006: the char*-typed 4.9 kernel_read/write → the ksu_kernel_*_compat
+  wrappers (7 call sites)
+- 0007: the reboot-nr seccomp bypass (THE A12 transport unlock)
+
+The .cmd/KCFLAGS discipline (paid 3×): make's if_changed stores the
+exact command per object — a KCFLAGS change = a rebuild wave; the
+resume-loop must pass the IDENTICAL literal string.
+
+The expected pairing receipt once BUILD-4 boots (the redfin class):
+manager "Working — v3.4.0-legacy-pixel5 (33306-5)"; the grant test:
+manager grant for com.android.shell → `su -c id` → uid=0(root)
+context=u:r:ksu:s0.
