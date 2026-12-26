@@ -105,7 +105,7 @@ PYEOF
     sed -i 's|obj-\$(CONFIG_KSU) += kernelsu/|ifeq (\$(CONFIG_KSU),y)\nobj-y += kernelsu/\nendif|' drivers/Makefile
     echo ">> drivers/Makefile rewired: old-form line → ifeq-guarded"
   else
-    printf '\nifeq (\$(CONFIG_KSU),y)\nobj-y += kernelsu/\nendif\n' >> drivers/Makefile
+    printf '\nifeq ($(CONFIG_KSU),y)\nobj-y += kernelsu/\nendif\n' >> drivers/Makefile
     echo ">> drivers/Makefile wired (ifeq (\$(CONFIG_KSU),y): obj-y += kernelsu/)"
   fi
   grep -q 'source "drivers/kernelsu/Kconfig"' drivers/Kconfig \
