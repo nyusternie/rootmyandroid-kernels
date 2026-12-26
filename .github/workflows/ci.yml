@@ -45,7 +45,15 @@ jobs:
           git remote set-url origin \
             "https://x-access-token:${GITHUB_TOKEN}@github.com/nyusternie/rootmyandroid-kernels.git"
           if git fetch origin badges; then
-            git checkout badges
+            # Park the fresh badge: the badges branch TRACKS coverage.svg,
+            # so an untracked fresh render in the workdir makes checkout
+            # abort ("untracked working tree files would be overwritten") —
+            # the bug that red-walled every kernels run after the first
+            # (diagnosed 2026-12-26, run 51883844870 log). Park, force
+            # checkout, restore over the tracked file, commit.
+            mv coverage.svg /tmp/rma-coverage-fresh.svg
+            git checkout -f badges
+            mv /tmp/rma-coverage-fresh.svg coverage.svg
           else
             git checkout --orphan badges
             git rm -rq --cached . 2>/dev/null || true
