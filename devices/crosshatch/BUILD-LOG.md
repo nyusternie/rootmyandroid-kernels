@@ -133,3 +133,36 @@ context=u:r:ksu:s0.
   apk_sign.c (the 4.9 char*-typed kernel_read/write on the APK
   signature path), the second_stage argv check, the packages.list
   read with the forged cred.
+
+## BUILD-6 (the ring build) flashed — the user-build seals EVERY read door; the trace-dump supercall (BUILD-7) + the static tracer armed (2026-12-26 evening)
+
+- **BUILD-6 FLASHED + TESTED**: v0.6 (id `c2f2f2dab7aaf94d…`,
+  roundtrip byte-identical, cmdline clean). The ring is live — 13
+  `ksu_trace` symbols in System.map — but **`cat /proc/ksu-trace`
+  = Permission denied**: the user build's SELinux seals the shell
+  domain out of unknown proc files; `logcat -b kernel`, dmesg, and
+  adb root are sealed likewise. The trace points fire; the data
+  cannot be READ from userspace through any conventional door.
+- **Shell-side bisection**: the manager APK sits at the A12
+  randomized path (`/data/app/~~…==/com.rifsxd.ksunext-…==/base.apk`),
+  uid 10207. The throne scan is an iterate_dir WALK with a
+  same-filesystem magic check — the A12 dir naming is handled;
+  the suspects stay: apk_sign.c's 4.9 compat path (0005/0006), the
+  second_stage argv check, the packages.list read.
+- **THE READ PATH = THE SUPERCALL ITSELF** (ungated transport,
+  BUILD-5-proven): magic1 `0xDEADBEEF`, magic2 selects the command.
+  **BUILD-7 adds an ungated diagnostic magic2 `0x74726364` →
+  `ksu_trace_dump`** (the ring + the state line: manager_appid /
+  boot_completed / ksud_present → a userspace buffer).
+- **THE TRACER**: a 20-line static aarch64 binary
+  (`syscall(SYS_reboot, 0xDEADBEEF, 0x74726364L, 0, buf)`),
+  compiled via a one-off container run (`apt-get install
+  gcc-aarch64-linux-gnu` — the AOSP clang carries no aarch64
+  sysroot), **pushed to /data/local/tmp/tracer on the phone**
+  (survives flashes). After the v0.7 flash + the owner's USB tap +
+  the manager open: `adb shell /data/local/tmp/tracer` = the full
+  diagnosis in one read.
+- **The debug wires = NOT recipe** (ksu_trace.c/h, ten call sites,
+  the Kbuild line, the dump branch — uncommitted on the build host
+  by design): revert after the diagnosis; the recipe remains
+  0001-0007 + the config fragment.
