@@ -222,6 +222,97 @@ index 00000000..529c4cff
 + * builds on this 4.9 tree. Inert for the kernel itself.
 + */
 +#include <linux/compiler.h>
+diff --git a/include/linux/hex.h b/include/linux/hex.h
+new file mode 100644
+index 00000000..27151df3
+--- /dev/null
++++ b/include/linux/hex.h
+@@ -0,0 +1,7 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++/* 4.9 compat (2026-12-26): split out of a parent header in newer
++ * trees (the redfin 4.19 carries the split). Wrapper so out-of-tree
++ * code written against newer kernels (KernelSU-Next) builds here.
++ * Inert for the kernel itself.
++ */
++#include <linux/kernel.h>
+diff --git a/include/linux/pgtable.h b/include/linux/pgtable.h
+new file mode 100644
+index 00000000..d52737ea
+--- /dev/null
++++ b/include/linux/pgtable.h
+@@ -0,0 +1,7 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++/* 4.9 compat (2026-12-26): split out of a parent header in newer
++ * trees (the redfin 4.19 carries the split). Wrapper so out-of-tree
++ * code written against newer kernels (KernelSU-Next) builds here.
++ * Inert for the kernel itself.
++ */
++#include <asm/pgtable.h>
+diff --git a/include/linux/sched/signal.h b/include/linux/sched/signal.h
+new file mode 100644
+index 00000000..4a646c13
+--- /dev/null
++++ b/include/linux/sched/signal.h
+@@ -0,0 +1,7 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++/* 4.9 compat (2026-12-26): split out of a parent header in newer
++ * trees (the redfin 4.19 carries the split). Wrapper so out-of-tree
++ * code written against newer kernels (KernelSU-Next) builds here.
++ * Inert for the kernel itself.
++ */
++#include <linux/sched.h>
+diff --git a/include/linux/sched/task.h b/include/linux/sched/task.h
+new file mode 100644
+index 00000000..4a646c13
+--- /dev/null
++++ b/include/linux/sched/task.h
+@@ -0,0 +1,7 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++/* 4.9 compat (2026-12-26): split out of a parent header in newer
++ * trees (the redfin 4.19 carries the split). Wrapper so out-of-tree
++ * code written against newer kernels (KernelSU-Next) builds here.
++ * Inert for the kernel itself.
++ */
++#include <linux/sched.h>
+diff --git a/include/linux/sched/task_stack.h b/include/linux/sched/task_stack.h
+new file mode 100644
+index 00000000..4a646c13
+--- /dev/null
++++ b/include/linux/sched/task_stack.h
+@@ -0,0 +1,7 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++/* 4.9 compat (2026-12-26): split out of a parent header in newer
++ * trees (the redfin 4.19 carries the split). Wrapper so out-of-tree
++ * code written against newer kernels (KernelSU-Next) builds here.
++ * Inert for the kernel itself.
++ */
++#include <linux/sched.h>
+diff --git a/include/linux/sched/types.h b/include/linux/sched/types.h
+new file mode 100644
+index 00000000..4a646c13
+--- /dev/null
++++ b/include/linux/sched/types.h
+@@ -0,0 +1,7 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++/* 4.9 compat (2026-12-26): split out of a parent header in newer
++ * trees (the redfin 4.19 carries the split). Wrapper so out-of-tree
++ * code written against newer kernels (KernelSU-Next) builds here.
++ * Inert for the kernel itself.
++ */
++#include <linux/sched.h>
+diff --git a/include/linux/sched/user.h b/include/linux/sched/user.h
+new file mode 100644
+index 00000000..4a646c13
+--- /dev/null
++++ b/include/linux/sched/user.h
+@@ -0,0 +1,7 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++/* 4.9 compat (2026-12-26): split out of a parent header in newer
++ * trees (the redfin 4.19 carries the split). Wrapper so out-of-tree
++ * code written against newer kernels (KernelSU-Next) builds here.
++ * Inert for the kernel itself.
++ */
++#include <linux/sched.h>
 diff --git a/kernel/reboot.c b/kernel/reboot.c
 index 2946ed1d..468a298e 100644
 --- a/kernel/reboot.c
