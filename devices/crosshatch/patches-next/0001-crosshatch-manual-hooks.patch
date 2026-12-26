@@ -1,3 +1,25 @@
+diff --git a/drivers/Kconfig b/drivers/Kconfig
+index 9480d846..683cb3ee 100644
+--- a/drivers/Kconfig
++++ b/drivers/Kconfig
+@@ -211,3 +211,5 @@ source "drivers/sensors/Kconfig"
+ source "drivers/tee/Kconfig"
+ 
+ endmenu
++
++source "drivers/kernelsu/Kconfig"
+diff --git a/drivers/Makefile b/drivers/Makefile
+index 06e2bb46..d3eae40b 100644
+--- a/drivers/Makefile
++++ b/drivers/Makefile
+@@ -179,3 +179,7 @@ obj-$(CONFIG_ESOC)              += esoc/
+ obj-$(CONFIG_FPGA)		+= fpga/
+ obj-$(CONFIG_SENSORS_SSC)		+= sensors/
+ obj-$(CONFIG_TEE)		+= tee/
++
++ifeq (\$(CONFIG_KSU),y)
++obj-y += kernelsu/
++endif
 diff --git a/drivers/input/input.c b/drivers/input/input.c
 index 4e2e833b..6b5a731f 100644
 --- a/drivers/input/input.c
@@ -25,10 +47,10 @@ index 4e2e833b..6b5a731f 100644
  	if (disposition != INPUT_IGNORE_EVENT && type != EV_SYN)
  		add_input_randomness(type, code, value);
 diff --git a/fs/exec.c b/fs/exec.c
-index 4e176438..0f2c6a2e 100644
+index 4e176438..371f9c6e 100644
 --- a/fs/exec.c
 +++ b/fs/exec.c
-@@ -1676,11 +1676,19 @@ static int exec_binprm(struct linux_binprm *bprm)
+@@ -1676,6 +1676,11 @@ static int exec_binprm(struct linux_binprm *bprm)
  /*
   * sys_execve() executes a new program.
   */
@@ -40,14 +62,69 @@ index 4e176438..0f2c6a2e 100644
  static int do_execveat_common(int fd, struct filename *filename,
  			      struct user_arg_ptr argv,
  			      struct user_arg_ptr envp,
- 			      int flags)
- {
+@@ -1686,6 +1691,9 @@ static int do_execveat_common(int fd, struct filename *filename,
+ 	struct file *file;
+ 	struct files_struct *displaced;
+ 	int retval;
 +#ifdef CONFIG_KSU
 +	ksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);
 +#endif
- 	char *pathbuf = NULL;
- 	struct linux_binprm *bprm;
- 	struct file *file;
+ 
+ 	if (IS_ERR(filename))
+ 		return PTR_ERR(filename);
+diff --git a/fs/internal.h b/fs/internal.h
+index 3e58863d..380bae4c 100644
+--- a/fs/internal.h
++++ b/fs/internal.h
+@@ -68,6 +68,7 @@ extern int finish_automount(struct vfsmount *, struct path *);
+ extern int sb_prepare_remount_readonly(struct super_block *);
+ 
+ extern void __init mnt_init(void);
++int path_umount(struct path *path, int flags);
+ 
+ extern int __mnt_want_write(struct vfsmount *);
+ extern int __mnt_want_write_file(struct file *);
+diff --git a/fs/namespace.c b/fs/namespace.c
+index 20127c1d..16640fbb 100644
+--- a/fs/namespace.c
++++ b/fs/namespace.c
+@@ -1788,6 +1788,36 @@ SYSCALL_DEFINE1(oldumount, char __user *, name)
+ 
+ #endif
+ 
++static int can_umount(const struct path *path, int flags)
++{
++	struct mount *mnt = real_mount(path->mnt);
++	if (flags & ~(MNT_FORCE | MNT_DETACH | MNT_EXPIRE | UMOUNT_NOFOLLOW))
++		return -EINVAL;
++	if (!may_mount())
++		return -EPERM;
++	if (path->dentry != path->mnt->mnt_root)
++		return -EINVAL;
++	if (!check_mnt(mnt))
++		return -EINVAL;
++	if (mnt->mnt.mnt_flags & MNT_LOCKED)
++		return -EINVAL;
++	if (flags & MNT_FORCE && !capable(CAP_SYS_ADMIN))
++		return -EPERM;
++	return 0;
++}
++
++int path_umount(struct path *path, int flags)
++{
++	struct mount *mnt = real_mount(path->mnt);
++	int ret;
++	ret = can_umount(path, flags);
++	if (!ret)
++		ret = do_umount(mnt, flags);
++	dput(path->dentry);
++	mntput_no_expire(mnt);
++	return ret;
++}
++
+ static bool is_mnt_ns_file(struct dentry *dentry)
+ {
+ 	/* Is this a proxy for a mount namespace? */
 diff --git a/fs/open.c b/fs/open.c
 index f2b82c46..75232aa8 100644
 --- a/fs/open.c
@@ -70,10 +147,10 @@ index f2b82c46..75232aa8 100644
  	struct cred *override_cred;
  	struct path path;
 diff --git a/fs/read_write.c b/fs/read_write.c
-index 90123126..ab1778cc 100644
+index 90123126..19e5849f 100644
 --- a/fs/read_write.c
 +++ b/fs/read_write.c
-@@ -581,8 +581,15 @@ static inline void file_pos_write(struct file *file, loff_t pos)
+@@ -581,10 +581,17 @@ static inline void file_pos_write(struct file *file, loff_t pos)
  		file->f_pos = pos;
  }
  
@@ -83,26 +160,28 @@ index 90123126..ab1778cc 100644
 +
  SYSCALL_DEFINE3(read, unsigned int, fd, char __user *, buf, size_t, count)
  {
+ 	struct fd f = fdget_pos(fd);
+ 	ssize_t ret = -EBADF;
 +#ifdef CONFIG_KSU
 +	ksu_handle_sys_read(fd);
 +#endif
- 	struct fd f = fdget_pos(fd);
- 	ssize_t ret = -EBADF;
  
+ 	if (f.file) {
+ 		loff_t pos = file_pos_read(f.file);
 diff --git a/fs/stat.c b/fs/stat.c
-index 068fdbcc..9dc96365 100644
+index 068fdbcc..59e51136 100644
 --- a/fs/stat.c
 +++ b/fs/stat.c
-@@ -291,6 +291,9 @@ SYSCALL_DEFINE2(newlstat, const char __user *, filename,
- SYSCALL_DEFINE4(newfstatat, int, dfd, const char __user *, filename,
- 		struct stat __user *, statbuf, int, flag)
+@@ -293,6 +293,9 @@ SYSCALL_DEFINE4(newfstatat, int, dfd, const char __user *, filename,
  {
+ 	struct kstat stat;
+ 	int error;
 +#ifdef CONFIG_KSU
 +	ksu_handle_stat(&dfd, &filename, &flag);
 +#endif
- 	struct kstat stat;
- 	int error;
  
+ 	error = vfs_fstatat(dfd, filename, &stat, flag);
+ 	if (error)
 @@ -309,6 +312,10 @@ SYSCALL_DEFINE2(newfstat, unsigned int, fd, struct stat __user *, statbuf)
  	if (!error)
  		error = cp_new_stat(&stat, statbuf);
@@ -115,10 +194,10 @@ index 068fdbcc..9dc96365 100644
  }
  
 diff --git a/kernel/reboot.c b/kernel/reboot.c
-index 2946ed1d..1d5c3aea 100644
+index 2946ed1d..468a298e 100644
 --- a/kernel/reboot.c
 +++ b/kernel/reboot.c
-@@ -277,9 +277,17 @@ static DEFINE_MUTEX(reboot_mutex);
+@@ -277,12 +277,20 @@ static DEFINE_MUTEX(reboot_mutex);
   *
   * reboot doesn't sync: do that yourself before calling this.
   */
@@ -130,9 +209,12 @@ index 2946ed1d..1d5c3aea 100644
  SYSCALL_DEFINE4(reboot, int, magic1, int, magic2, unsigned int, cmd,
  		void __user *, arg)
  {
-+#ifdef CONFIG_KSU
-+	ksu_handle_sys_reboot(magic1, magic2, cmd, &arg);
-+#endif
  	struct pid_namespace *pid_ns = task_active_pid_ns(current);
  	char buffer[256];
  	int ret = 0;
++#ifdef CONFIG_KSU
++	ksu_handle_sys_reboot(magic1, magic2, cmd, &arg);
++#endif
+ 
+ 	/* We only trust the superuser with rebooting the system. */
+ 	if (!ns_capable(pid_ns->user_ns, CAP_SYS_BOOT))
