@@ -35,3 +35,23 @@ baseline).
 base + the rescue), the boot-header receipt (2018 device = the v0/v1
 era — the mkbootimg adaptation = a pipeline work item), the memory
 boot, then the KSU-Next legacy integration rung.
+
+## BUILD-2 — the vermagic kernel — FLASHED + BOOTED + VERIFIED (2026-12-26)
+
+- mrproper full rebuild (frankenbuild law) with `CONFIG_LOCALVERSION="-g862f51bac900-ab7613625"`
+  + `LOCALVERSION_AUTO` disabled. Image.gz 15,757,931 B.
+- Banner in-binary: `Linux version 4.9.270-g862f51bac900-ab7613625 (root@4adec41294ce)
+  (Android (7284624, based on r416183b) clang version 12.0.5 ...) #0 SMP PREEMPT
+  Sat Dec 26 01:20:53 UTC 2026`.
+- Boot image: v2 compose (ours) = BUILD-2 kernel + stock ramdisk + stock dtb,
+  CLEAN cmdline (`buildvariant=userdebug` dropped — Google's own leftover; see
+  tools/mkbootimg-v2.py). boot-ours-v0.2.img 30,973,952 B.
+- FLASHED to boot_a (slot a active; boot_b = untouched stock fallback).
+  First boot: Google animation → G-logo first-boot init → system. Owner-verified.
+- LIVE UNAME: `4.9.270-g862f51bac900-ab7613625 #0 SMP PREEMPT Sat Dec 26 01:20:53
+  UTC 2026` — our builder stamp, our build date.
+- **VENDOR WLAN MODULE LOADED on our kernel (`wlan` 9,609,216 B)** — the vermagic
+  gate proven; the exact failure that killed naive builds does not exist here.
+- Bootloader unlocked this session (owner-confirmed wallet seeds first; wipe
+  accepted). Full pre-wipe backup taken: sdcard + adb backup (SMS/telephony,
+  launcher) + app inventory; pipeline artifacts tarballed off-box.
