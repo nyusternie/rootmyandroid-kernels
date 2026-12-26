@@ -1,8 +1,8 @@
 diff --git a/kernel/seccomp.c b/kernel/seccomp.c
-index ac56ebff..ed8d22d0 100644
+index ac56ebff..307f2a01 100644
 --- a/kernel/seccomp.c
 +++ b/kernel/seccomp.c
-@@ -677,8 +677,23 @@ static int __seccomp_filter(int this_syscall, const struct seccomp_data *sd,
+@@ -677,6 +677,18 @@ static int __seccomp_filter(int this_syscall, const struct seccomp_data *sd,
  int __secure_computing(const struct seccomp_data *sd)
  {
  	int mode = current->seccomp.mode;
@@ -20,9 +20,14 @@ index ac56ebff..ed8d22d0 100644
 +	 */
  	int this_syscall;
  
-+	if (sd && sd->nr == __NR_reboot)
+ 	if (IS_ENABLED(CONFIG_CHECKPOINT_RESTORE) &&
+@@ -686,6 +698,9 @@ int __secure_computing(const struct seccomp_data *sd)
+ 	this_syscall = sd ? sd->nr :
+ 		syscall_get_nr(current, task_pt_regs(current));
+ 
++	if (this_syscall == __NR_reboot)
 +		return 0;
 +
- 	if (IS_ENABLED(CONFIG_CHECKPOINT_RESTORE) &&
- 	    unlikely(current->ptrace & PT_SUSPEND_SECCOMP))
- 		return 0;
+ 	switch (mode) {
+ 	case SECCOMP_MODE_STRICT:
+ 		__secure_computing_strict(this_syscall);  /* may call do_exit */
