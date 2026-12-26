@@ -120,3 +120,25 @@ with the container env `LD_LIBRARY_PATH=/opt/tc/clang/lib64`
   the first phone-contact steps: `uname -r` (the banner-commit
   re-pin) + bootloader state + the stock boot/dtbo extraction
   (the rescue + the boot-header receipt) + the owner's app list.
+
+## KSU integration — the 4.9 recipe of record (2026-12-26, BUILD-3/4 era)
+
+- The vehicle: KSU-Next v3.4.0-legacy-pixel5 @ 8869bd768d66 (the pinned
+  commit, same as redfin). Manual hooks (CONFIG_KSU_MANUAL_HOOK=y; the
+  kprobes + syscall-table hooks OFF — the same fragment as redfin's).
+- The recipe = patches-next/0001-0007 (see BUILD-LOG for the paid
+  error ladder). The 4.9 needs: the header-split shims (0004), the
+  KSU compat-layer includes (0005/0006), and **the reboot-nr seccomp
+  bypass (0007) — Android 12's app seccomp blocks the reboot syscall
+  that the KSU driver-install rides (A13 allows it); without 0007 the
+  manager shows "Unsupported | Not integrated" and the ksud logs
+  "driver install syscall was blocked by seccomp".**
+- The manager: KernelSU_Next_v3.4.2_33355-release.apk (the release
+  asset; the same APK pairs on redfin/A13).
+- The compose: tools/mkbootimg-v2.py (the CLEAN cmdline carries — the
+  buildvariant=userdebug drop is the compose default, d69c801).
+- THE KCFLAGS LAW: the resume/loop invocation must pass the IDENTICAL
+  literal KCFLAGS as the original build ("$(cat cam-iflags.txt) +
+  -I/src/drivers/clk/qcom/mdss -I/src/drivers/gpu/msm
+  -I/src/drivers/thermal") — Kbuild's if_changed stores the exact
+  command per object; any delta = a rebuild wave.
