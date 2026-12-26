@@ -99,3 +99,37 @@ The expected pairing receipt once BUILD-4 boots (the redfin class):
 manager "Working — v3.4.0-legacy-pixel5 (33306-5)"; the grant test:
 manager grant for com.android.shell → `su -c id` → uid=0(root)
 context=u:r:ksu:s0.
+
+## BUILD-5 (0007-v2) + the cold-start chain — the transport is FIXED; the diagnosis narrows to the throne scan (2026-12-26 evening)
+
+- **BUILD-5 FLASHED + TESTED**: `#5 SMP PREEMPT Sat Dec 26 15:24:29`
+  (15,822,478 B). THE SECCOMP FIX WORKS: the fresh manager open
+  shows the "blocked by seccomp" ksud line **GONE** — the install
+  syscall now reaches the kernel hook. Remaining error: "ksuctl
+  failed: could not retrieve kernelsu driver fd" (a NEW failure
+  class, one layer deeper).
+- **THE 0007 LAW (v2, commit 8b15476)**: arm64's syscall entry calls
+  `secure_computing(NULL)` (arch/arm64/kernel/ptrace.c) — a bypass
+  guarded on `sd &&` NEVER fires on the real path. The bypass must
+  sit AFTER `this_syscall = sd ? sd->nr : syscall_get_nr(...)`.
+- **The cold-start chain (source-decoded, redfin = the working
+  reference)**: the whole ksuctl protocol rides the reboot syscall;
+  the fd-install gate = root || is_manager() || allowlist; the
+  manager registration = the THRONE TRACKER (packages.list scan →
+  is_manager_apk signature verify → ksu_set_manager_appid); the
+  built-in cold start primes it via **init's second_stage exec** →
+  our fs/exec.c hook → on_post_fs_data → the observer. Full map in
+  the admin session bank; the trace points listed below.
+- **BUILD-6 (the trace build, TEMPORARY — not recipe)**: a
+  diagnostic ring at **/proc/ksu-trace** (readable by adb shell —
+  no root needed) wired at: kernelsu_init, on_post_fs_data entry +
+  ksud presence, on_boot_completed, the throne scan start + the
+  packages.list open + every APK candidate verdict, and the install
+  gate's uid/allowed decision. After the flash: `adb shell cat
+  /proc/ksu-trace` names the failing link outright.
+  **REVERT the trace wires after the diagnosis** (the recipe =
+  0001-0007 + the config fragment; the trace = a debug artifact).
+- The prime suspects the chain names: the 0005/0006 compat in
+  apk_sign.c (the 4.9 char*-typed kernel_read/write on the APK
+  signature path), the second_stage argv check, the packages.list
+  read with the forged cred.
