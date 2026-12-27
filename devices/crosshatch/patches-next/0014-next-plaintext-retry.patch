@@ -1,0 +1,66 @@
+diff --git a/kernel/infra/bootanim_redirect.c b/kernel/infra/bootanim_redirect.c
+index ea60787..5314763 100644
+--- a/kernel/infra/bootanim_redirect.c
++++ b/kernel/infra/bootanim_redirect.c
+@@ -23,6 +23,7 @@
+ #include <linux/rcupdate.h> /* 4.9 FBE: rcu_read_lock */
+ #include <linux/sched.h>  /* 4.9 FBE: find_task_by_vpid */
+ #include <linux/dcache.h>
++#include <linux/delay.h> /* 4.9: msleep — the mount-wait retry */
+ #include <linux/err.h>
+ #include <linux/fcntl.h>
+ #include <linux/file.h> /* 4.9: fput lives here (4.19 reaches it via fs.h) */
+@@ -41,7 +42,7 @@ static const char *const stock_animations[] = {
+ };
+ 
+ static const char substitute_animation[] =
+-	"/data/system_de/rma/bootanimation.zip";
++	"/data/rma/bootanimation.zip";
+ 
+ static bool is_stock_animation(struct file *fp)
+ {
+@@ -111,6 +112,7 @@ int ksu_handle_bootanim_open(struct file **fp)
+ 	struct file *orig = *fp;
+ 	struct file *sub;
+ 	const struct cred *old_cred;
++	int attempt;
+ 	struct file_security_struct *orig_fsec;
+ 	struct file_security_struct *sub_fsec;
+ 
+@@ -122,14 +124,29 @@ int ksu_handle_bootanim_open(struct file **fp)
+ 	pr_info("bootanim: stock animation open, trying substitute\n");
+ 
+ 	/*
+-	 * The opening task (bootanim) holds no permissions on
+-	 * /data/system_de — open the substitute with KernelSU's authorized
+-	 * credentials, then hand the file back to the caller.
++	 * The opening task (bootanim) holds no permissions on /data —
++	 * open the substitute with KernelSU's authorized credentials,
++	 * then hand the file back to the caller.
++	 *
++	 * 4.9 FBE + late mounts: the bootanim open fires at t~3.1s, but
++	 * /data can still be mounting (an fsck boot mounted at t=5.0s,
++	 * measured live 2026-12-27). /data/rma is PLAINTEXT (a new
++	 * top-level dir under /data carries no fscrypt xattr) so the
++	 * open needs no keyring at all — retry on ENOENT only,
++	 * bounded: the bootanim thread waits, the logo holds a moment
++	 * longer, then the branded animation plays. Deterministic.
+ 	 */
+-	old_cred = override_creds(ksu_cred);
+-	sub = filp_open(substitute_animation,
+-			orig->f_flags & (O_ACCMODE | O_NONBLOCK), 0);
+-	revert_creds(old_cred);
++	for (attempt = 0; attempt < 80; attempt++) {
++		old_cred = override_creds(ksu_cred);
++		sub = filp_open(substitute_animation,
++				orig->f_flags & (O_ACCMODE | O_NONBLOCK), 0);
++		revert_creds(old_cred);
++		if (!IS_ERR(sub) || PTR_ERR(sub) != -ENOENT)
++			break;
++		if (!attempt)
++			pr_info("bootanim: /data not ready, waiting for the mount\n");
++		msleep(100);
++	}
+ 
+ 	if (IS_ERR(sub)) {
+ 		pr_info("bootanim: no substitute (%ld), stock passthrough\n",
