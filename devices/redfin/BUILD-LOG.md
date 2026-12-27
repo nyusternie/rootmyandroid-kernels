@@ -322,3 +322,43 @@ admin plan §23-era session banks):
   The v26.12.25 release's "including the boot-time play" claim is
   corrected there (the module alone = the asset delivery + manual/
   anytime path; boot-time = the kernel hook's doing).
+
+## 2026-12-27 — build-39: the fleet-uniform v26.12.27 (the display tag + the plaintext retry) — SHIPPED
+
+- **Build-39** = 0001-0006 (the NEW **0006-rma-plaintext-retry-next**:
+  the /data/rma plaintext substitute + the bounded ENOENT-only retry,
+  the fleet-uniform vehicle per the owner ruling "I WOULD MUCH RATHER
+  BE CONSISTENT ACROSS ALL BUILDS... SAFER WAY TO MANAGE OUR MODULES
+  (BY 3RD-PARTIES)") + the build.sh pins (KSU_NEXT_VERSION_OVERRIDE=
+  33306 + KSU_NEXT_VERSION_TAG_OVERRIDE=v26.12.27-pixel5 — the
+  version-display fleet law). The tag verified in-binary.
+- **Composed** (package.sh, the stock roundtrip BYTE-IDENTICAL):
+  boot-rootmyandroid.img, kernel section 12,026,066 B, sha256
+  2d2e2501… (the full image) — staged as
+  boot-rootmyandroid-redfin-v26.12.27.img.
+- **FLASHED boot_b** after pre-staging /data/rma/bootanimation.zip
+  (the rev-3 20,357,863-B asset, system_file label) — the FIRST
+  boot: dmesg `[3.16] /data not ready, waiting for the mount` →
+  `[5.03] serving /data/rma/bootanimation.zip (20357863 bytes)` —
+  the retry worked on its first live run; the branded animation
+  played boot one (owner-confirmed: "yes! i see the animation");
+  the manager display owner-confirmed ("looks GREAT!" —
+  Working — Version v26.12.27-pixel5 (33306-5)).
+- **THE RELEASE IS LIVE:**
+  https://github.com/nyusternie/rootmyandroid-kernels/releases/tag/rootmyandroid-redfin-v26.12.27
+  — boot image (GitHub digest sha256:2d2e2501… = the staged file,
+  API-verified) + rma-bootanimation-redfin-v26.12.27.zip (the rev-3
+  asset + the owner's-text module.prop: author "Root My Android";
+  digest sha256:21bf5197…).
+- **The module author sweep (owner order)**: rootzd's author = "Root
+  My Android" too (the phone's live module + the monorepo source
+  apps/rootzd/module/module.prop, commit 2577c18, CI green). The
+  droidspaces module on the phone = THIRD-PARTY (ravindu644) — the
+  owner ordered it REMOVED (the F-Droid-review-era leftover); the
+  remove flag is SET, applies at the next reboot.
+- **The crosshatch sibling shipped same-day** (device #2, the
+  repeatability proof): the crosshatch BUILD-LOG carries its arc
+  (the 4.9 FBE discoveries: the session-keyring fix 0010, the
+  borrow-on-demand 0013, the plaintext+retry 0014 — the /data-mount
+  race t=5.0s measured live). THE FLEET: both devices on the uniform
+  vehicle, both releases live.
