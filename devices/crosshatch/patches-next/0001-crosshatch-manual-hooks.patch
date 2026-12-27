@@ -8,18 +8,6 @@ index 9480d846..683cb3ee 100644
  endmenu
 +
 +source "drivers/kernelsu/Kconfig"
-diff --git a/drivers/Makefile b/drivers/Makefile
-index 06e2bb46..d3eae40b 100644
---- a/drivers/Makefile
-+++ b/drivers/Makefile
-@@ -179,3 +179,7 @@ obj-$(CONFIG_ESOC)              += esoc/
- obj-$(CONFIG_FPGA)		+= fpga/
- obj-$(CONFIG_SENSORS_SSC)		+= sensors/
- obj-$(CONFIG_TEE)		+= tee/
-+
-+ifeq (\$(CONFIG_KSU),y)
-+obj-y += kernelsu/
-+endif
 diff --git a/drivers/input/input.c b/drivers/input/input.c
 index 4e2e833b..6b5a731f 100644
 --- a/drivers/input/input.c

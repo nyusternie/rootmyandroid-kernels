@@ -289,3 +289,29 @@ context=u:r:ksu:s0.
   mrproper BUILD-11 (the release discipline, the proven .config
   preserved + restored) with the version pins → flash → re-verify the
   pairing → the date-named release.
+- **THE MINT-DISEASE (found by the FIRST-EVER fresh-tree re-apply; two
+  patches carried FOREIGN content from `git diff`-on-a-dirty-tree
+  mints): 0006 contained integrate.sh's own Kbuild history-disable +
+  0002's seccomp-removal hunks + 0005's compat include (its true
+  payload = only the 7 kernel_read/write reroutes); 0001 contained
+  the drivers/Makefile obj-$(CONFIG_KSU) wiring that integrate.sh
+  owns + self-heals into the ifeq-guarded form (its true payload =
+  the 9 hook files). Both only ever worked because the tree carried
+  the hand-applied state — the fresh re-apply exposed them. THE LAW:
+  a tracked-patch mint NEVER runs `git diff` on a dirty tree — the
+  temp-commit-the-base → apply-payload → diff discipline (or whole-
+  file-section surgery leaving the other hunks machine-counted).
+  Fixed: 0006 re-minted minimal (5 hunks, the 7 reroutes) via the
+  temp-commit dance on pin+0002+0005+disable; 0001's Makefile section
+  dropped (12 lines). The full chain now reverse-checks green on a
+  fresh tree: 0001/0002/0003/0004/0005/0006/0007/0008/0010 (0009 =
+  the TEMP wires' number, retired with them).
+- **BUILD-11 = the RELEASE build** (fired 2026-12-27): full mrproper,
+  the proven BUILD-10 .config restored byte-identical (sha256
+  db1a146999870b3e831e1f270a268834ac5f8ed8f8c1496dd3517a92409aaebe),
+  the wire-free tracked chain, and the version pins added to the
+  build invocation (KSU_VERSION_OVERRIDE=33306 +
+  KSU_VERSION_TAG_OVERRIDE=v3.4.0-legacy-pixel5, consumed by the
+  $NEXT kernel/Kbuild:106-121 — the redfin build.sh:76-77 class).
+  Expected: the same pairing + root behavior with the proper version
+  metadata read-back in the manager.
