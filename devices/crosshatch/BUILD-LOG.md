@@ -315,3 +315,28 @@ context=u:r:ksu:s0.
   $NEXT kernel/Kbuild:106-121 — the redfin build.sh:76-77 class).
   Expected: the same pairing + root behavior with the proper version
   metadata read-back in the manager.
+- **BUILD-11 (THE RELEASE BUILD) = BUILT, FLASHED, VERIFIED.** The
+  fresh stamp: `#0 Sun Dec 27 07:14:04 UTC 2026` (mrproper resets
+  the counter). The binary carries the pins (`KernelSU: welcome to
+  KernelSU version 33306` + `v3.4.0-legacy-pixel5` — the manager's
+  read-back display) and ZERO wires (`ksu_trace_dump` = 0 in
+  System.map — the source-level wire grep was already 0). Composed
+  v0.11 (id 63dbb6e8…, roundtrip byte-identical, userdebug grep 0)
+  → flashed boot_a → **VERIFIED ON DEVICE: `uname -v` = the exact
+  artifact stamp; `su -c id` = uid=0 root u:r:ksu:s0 — the Shell
+  grant SURVIVED the flash (the /data allowlist loaded at boot =
+  the full detection chain works wire-free on the clean kernel).**
+  The phone stays ON the release kernel (rooted, working).
+- **THE STAGED RELEASE (awaiting the owner's publish word):**
+  `work/release-staging/` — boot-rootmyandroid-crosshatch-v26.12.27.img
+  (31,039,488 B, sha256 e6422056703d3c7e4d30677536becd1fa…) + the
+  stamped notes (release-crosshatch-v26.12.27.md). The tested
+  firmware: google/blueline/blueline:12/SP1A.210812.016.C2/8618562
+  (Android 12). Binaries → GitHub Releases, never the repo.
+- **THE LOOP-CHECK BUG (root-caused)**: the build loop's completion
+  check tests `/src/arch/arm64/boot/Image.gz` — a CONTAINER-side
+  path that never exists on the host where the loop runs → the loop
+  can NEVER self-detect completion (the rc=0 "container died -
+  resuming" line at 07:45 = the make had SUCCEEDED). The manual
+  kill-on-landing protocol = the law (now understood at the root,
+  not just as habit). A future loop fix: check the HOST path.
