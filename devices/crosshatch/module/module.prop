@@ -2,5 +2,5 @@ id=rma_bootanimation
 name=RMA Boot Animation
 version=v26.12.27
 versionCode=20261227
-author=RootMyAndroid
-description=Branded boot animation for rootmyandroid kernels: stages /data/rma/bootanimation.zip; the kernel hook serves it at boot (fail-open to stock).
+author=Root My Android
+description=Branded boot animation for Root My Android kernels: stages /data/rma/bootanimation.zip; the kernel hook serves it at boot (fail-open to stock).
