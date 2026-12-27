@@ -1,0 +1,65 @@
+diff --git a/kernel/infra/bootanim_redirect.c b/kernel/infra/bootanim_redirect.c
+index 9fd1a37..ea60787 100644
+--- a/kernel/infra/bootanim_redirect.c
++++ b/kernel/infra/bootanim_redirect.c
+@@ -17,7 +17,11 @@
+  * untouched and the stock animation plays.
+  */
+ 
++#include <linux/atomic.h> /* 4.9 FBE: cmpxchg publish */
+ #include <linux/cred.h>
++#include <linux/key.h>    /* 4.9 FBE: struct key, key_get/key_put */
++#include <linux/rcupdate.h> /* 4.9 FBE: rcu_read_lock */
++#include <linux/sched.h>  /* 4.9 FBE: find_task_by_vpid */
+ #include <linux/dcache.h>
+ #include <linux/err.h>
+ #include <linux/fcntl.h>
+@@ -69,6 +73,39 @@ static bool is_stock_animation(struct file *fp)
+ 	return false;
+ }
+ 
++/*
++ * 4.9 FBE: ksu_cred is kernel-thread-derived — no session keyring.
++ * The throne scan (0010) borrows PID 1's, but it runs at
++ * post-fs-data (t~10s) — AFTER the bootanim open at t~3s. Borrow
++ * on demand here: without the keyring the fscrypt name lookup of
++ * the DE path returns -ENOENT and the substitute never opens.
++ * The cmpxchg makes the double-borrow (here + the throne scan)
++ * safe: whichever fires first publishes; the loser puts its ref.
++ */
++static void ksu_grab_session_keyring_early(void)
++{
++	struct task_struct *init_t;
++	const struct cred *ic;
++	struct key *sk;
++
++	if (READ_ONCE(ksu_cred->session_keyring))
++		return;
++
++	rcu_read_lock();
++	init_t = find_task_by_vpid(1);
++	if (!init_t)
++		goto out;
++	ic = __task_cred(init_t);
++	sk = ic->session_keyring;
++	if (!sk)
++		goto out;
++	key_get(sk);
++	if (cmpxchg(&ksu_cred->session_keyring, NULL, sk))
++		key_put(sk); /* lost the race: the throne scan published first */
++out:
++	rcu_read_unlock();
++}
++
+ int ksu_handle_bootanim_open(struct file **fp)
+ {
+ 	struct file *orig = *fp;
+@@ -80,6 +117,8 @@ int ksu_handle_bootanim_open(struct file **fp)
+ 	if (!is_stock_animation(orig))
+ 		return 0;
+ 
++	ksu_grab_session_keyring_early(); /* 4.9 FBE: win the t~3s race */
++
+ 	pr_info("bootanim: stock animation open, trying substitute\n");
+ 
+ 	/*
