@@ -424,3 +424,21 @@ context=u:r:ksu:s0.
   resuming" line at 07:45 = the make had SUCCEEDED). The manual
   kill-on-landing protocol = the law (now understood at the root,
   not just as habit). A future loop fix: check the HOST path.
+
+- **BUILD-14 (the 0013 borrow-on-demand build) FLASHED — THE ANIMATION
+  STILL NOT SHOWING AT BOOT (owner report, 2026-12-27; THE OPEN ITEM
+  INTO THE NEXT SESSION).** Stamp `#4 Sun Dec 27 15:31:36 UTC 2026`,
+  md5 e86147a1…, the tag + the hook symbols verified in-binary,
+  composed v0.15 (roundtrip byte-identical). **THE NEXT SESSION'S
+  FIRST READ**: `adb shell su -c "dmesg | grep bootanim"` on this
+  boot — the two branches: (a) still `no substitute (-2)` at t~3.1s →
+  the borrow fired but PID-1's session ring LACKS THE DE KEYS at
+  3.1s (the vold DE-key install lands in the ring LATER than the
+  ring itself) → the next-rung fix = a bounded retry/wait in the
+  redirect (3×10ms class) or a re-sequenced substitute path; (b)
+  `serving … (20307419 bytes)` present but the screen black → the
+  movie-parse/stock-black mystery (the A12 anim renders NOTHING on
+  movie-load failure; the stock passthrough ALSO went black on
+  BUILD-13 — the A12 log tags differ from A13's, pull the FULL
+  logcat around the anim pid). The release ships AFTER the
+  animation works (owner order).
