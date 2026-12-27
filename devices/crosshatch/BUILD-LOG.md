@@ -462,3 +462,14 @@ context=u:r:ksu:s0.
   asset; the release notes carry the fresh shas + the corrected
   display string (Working — Version v26.12.27-pixel3 (33306-5)).
   DEVICE #2 IS FULLY DONE — pending only the owner's publish word.
+
+- **THE RELEASE IS LIVE (2026-12-27, the owner's GO):**
+  https://github.com/nyusternie/rootmyandroid-kernels/releases/tag/rootmyandroid-crosshatch-v26.12.27
+  - boot-rootmyandroid-crosshatch-v26.12.27.img (BUILD-15 v0.16,
+    GitHub digest sha256:37fd0085… = the staged file, verified via
+    the API)
+  - rma-bootanimation-crosshatch-v26.12.27.zip (the owner's-text
+    module; digest sha256:cf15a787… = the staged file)
+  The notes carry the corrected display string
+  (Working — Version v26.12.27-pixel3 (33306-5)) + both shas.
+  **DEVICE #2: ROOT, MANAGER, DISPLAY, BRANDED BOOT, PUBLISHED.**
