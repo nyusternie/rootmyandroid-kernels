@@ -222,3 +222,48 @@ context=u:r:ksu:s0.
   expect the manager to pair ("Working — v3.4.0-legacy-pixel5
   (33306-5)") → the grant test (`su -c id` → uid=0
   context=u:r:ksu:s0) → THEN the wire revert + the release.
+- **BUILD-8 FLASHED: STILL verdict=0.** Same ring shape, reads
+  fixed, no change → the failure was NOT (only) the reads. The
+  decisive offline test (zero-build): pulled the manager APK (md5
+  e8df42291bd1ec56bcaa6b82a909d0e0) and reimplemented
+  check_v2_signature + check_block in Python — **the APK parses
+  CLEAN: EOCD found, one v2 block + one verity-padding pair,
+  certificate_size = 998 = 0x3e6 EXACT, sha256(cert) = the expected
+  79e590113c… HASH MATCH.** The kernel SHOULD accept it. (My first
+  offline run "failed" — MY PYTHON forgot pos += 8 after the
+  head-size read; the C's read_exact advances pos, my line did not.
+  The third harness-contract lesson of the lane.)
+- **BUILD-9 (the stage-bisect build) — 18 TEMP wires in apk_sign.c
+  (a sgn_stage counter through check_v2_signature + a cleanup trace
+  + check_block failure wires) FLASHED + READ = THE REAL ROOT CAUSE:
+  `sign: open fail -126` on EVERY candidate** — the APK opens fail
+  BEFORE ANY READ. Everything downstream (reads, walk, crypto) never
+  ran — all exonerated by construction. **-126 = -ENOKEY: /data/app
+  is FBE-encrypted and the 4.9 fscrypt master-key lookup runs
+  request_key() against the CALLER'S KEYRING CHAIN — and ksu_cred
+  (prepare_creds() from a kernel-thread context) has NO session
+  keyring.** Userspace init (PID 1) holds the vold-installed keys in
+  its session keyring; every init child inherits it — that is why
+  zygote/shell read APKs fine (adb pull of the manager APK works).
+  Verified with a keyctl dumper (the tracer recipe): the shell's
+  session ring EXISTS and holds a key (describe = permission-denied,
+  READ = 1 child id).
+- **WHY ONLY THIS DEVICE**: the Pixel 3 is one of the very few
+  4.9-kernel + FBE devices. Other 4.9 targets = FDE (no fscrypt
+  anywhere); the redfin = 4.19 fscrypt-v2 (keys live in the
+  filesystem's own keyring — cred-independent). Nobody ever ran the
+  KSU 4.9-legacy class on 4.9+FBE — upstream has no answer for
+  this.
+- **THE FIX (BUILD-10)**: `ksu_grab_init_session_keyring()` — lazily
+  borrow PID 1's session keyring into ksu_cred (key_get + a cmpxchg
+  publish, idempotent; the ring object receives later key adds in
+  place, so a very early scan may miss but every later scan finds
+  the keys). Field + APIs verified in the 4.9 headers FIRST
+  (cred.h:136 session_keyring, __task_cred :301, key.h
+  key_get/key_put, sched.h find_task_by_vpid). Called at the top of
+  track_throne(). The tracked 0010 patch mints at the WIRE-REVERT
+  pass (the fix hunks must not carry the TEMP wire contexts). The
+  expected chain: open ✓ → the 0008 reads ✓ → the walk ✓ → hash ✓
+  (proven offline) → verdict=1 → appid=10207 → the install gate
+  (allowed_for_su = is_manager() || allowlist, perm.c:30) → the fd
+  installs → the manager pairs.
