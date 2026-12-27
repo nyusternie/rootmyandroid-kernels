@@ -327,11 +327,45 @@ context=u:r:ksu:s0.
   grant SURVIVED the flash (the /data allowlist loaded at boot =
   the full detection chain works wire-free on the clean kernel).**
   The phone stays ON the release kernel (rooted, working).
-- **THE STAGED RELEASE (awaiting the owner's publish word):**
-  `work/release-staging/` — boot-rootmyandroid-crosshatch-v26.12.27.img
-  (31,039,488 B, sha256 e6422056703d3c7e4d30677536becd1fa…) + the
-  stamped notes (release-crosshatch-v26.12.27.md). The tested
-  firmware: google/blueline/blueline:12/SP1A.210812.016.C2/8618562
+- **THE BRANDED-ANIMATION LANE (owner order: the animation BEFORE
+  publication — the Pixel-5 v26.12.26 complete class)**: the asset
+  regenerated at the crosshatch panel 1080x2160 (20,307,419 B, desc
+  verified) from the surviving REV-3 scratch (the hero-superman
+  source + the generator); the crosshatch module = the redfin's
+  race-proof DE script VERBATIM (the paths identical on both
+  devices: /data/system_de/rma/ + both /product/media zips) with
+  module.prop v26.12.27; **0011** = the 4.9 do_sys_open bootanim
+  hook (the redfin 0004 placement — the 4.9 else-branch shape is
+  identical, verified at fs/open.c:1087) and **0012** = the redfin's
+  0005 redirect impl VERBATIM (applies clean on the same $NEXT pin —
+  the stock paths + the substitute + the SELinux-blob copy are
+  device-independent; the FBE synergy: the redirect's substitute
+  open runs under override_creds(ksu_cred) which 0010 has given
+  the session keyring — the DE-encrypted asset opens cleanly).
+  Tools: module-build.sh gains MODULE_DEVICE; the integrate glob
+  widened for 0011; bootanim-gen.py parametrized (W H per panel).
+  ALL COMMITTED + PUSHED (kernels d0487b6, CI green 15s).
+- **THE MINT-DISEASE CAUGHT LIVE, TWICE (the fs/open.c lesson)**:
+  fs/open.c was NOT pristine — it carries 0001's ksu_handle_faccessat
+  hook, so the 0011 `git diff` mint captured 0001's two hunks alongside
+  mine (caught on read: 4 hunks ≠ 2) — AND the `git checkout --
+  fs/open.c` afterward WIPED 0001's applied hunks (the banked
+  uncommitted-tree checkout trap, paid for live AGAIN). Repair: the
+  scoped re-apply (`git apply --include=fs/open.c 0001…`) + the
+  whole-hunk surgery (keep the 2 bootanim hunks, machine-counted).
+  THE LAW REINFORCED: check `git status <file>` BEFORE any mint-
+  diff, and NEVER `git checkout -- <file>` on the recipe tree — the
+  scoped re-apply is the only repair form.
+- **BUILD-12 (the animation kernel)**: full mrproper + the proven
+  config (sha db1a1469… verified before the wipe) + the full chain
+  now = 0001-0008 + 0010 + 0011 + 0012 — in flight.
+- **THE STAGED RELEASE (awaiting the owner's publish word):** the
+  BUILD-11 boot image staged at `work/release-staging/` is
+  SUPERSEDED by BUILD-12 (the animation kernel = the final release
+  artifact; the staged copy remains as the record). The module zip
+  rma-bootanimation-crosshatch-v26.12.27.zip (20,309,550 B) staged
+  alongside. The tested firmware:
+  google/blueline/blueline:12/SP1A.210812.016.C2/8618562
   (Android 12). Binaries → GitHub Releases, never the repo.
 - **THE LOOP-CHECK BUG (root-caused)**: the build loop's completion
   check tests `/src/arch/arm64/boot/Image.gz` — a CONTAINER-side
