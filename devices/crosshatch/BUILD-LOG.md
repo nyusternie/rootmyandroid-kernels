@@ -359,14 +359,27 @@ context=u:r:ksu:s0.
 - **BUILD-12 (the animation kernel)**: full mrproper + the proven
   config (sha db1a1469… verified before the wipe) + the full chain
   now = 0001-0008 + 0010 + 0011 + 0012 — in flight.
-- **THE STAGED RELEASE (awaiting the owner's publish word):** the
-  BUILD-11 boot image staged at `work/release-staging/` is
-  SUPERSEDED by BUILD-12 (the animation kernel = the final release
-  artifact; the staged copy remains as the record). The module zip
-  rma-bootanimation-crosshatch-v26.12.27.zip (20,309,550 B) staged
-  alongside. The tested firmware:
-  google/blueline/blueline:12/SP1A.210812.016.C2/8618562
-  (Android 12). Binaries → GitHub Releases, never the repo.
+- **BUILD-12 (the animation kernel) = BUILT, FLASHED, AND THE
+  BRANDED BOOT IS LIVE (owner-verified 2026-12-27).** The 0011 hook
+  + the 0012 redirect (gaining the ONE 4.9 compat include — fput
+  lives in <linux/file.h> on 4.9; the 4.19 reaches it via fs.h; the
+  rc=2 compile error caught it live). THE 0012 RE-MINT PAID FOR THE
+  LAW TWICE: the first dance's `git diff` missed the NEW FILE
+  (untracked = invisible to git diff — the `git add -N` mint law,
+  paid for again); the 12-line broken patch applied + was replaced
+  by the full 137-line re-mint (the Kbuild hunk + the 119-line
+  new-file hunk, machine-counted). The module installed via ksud;
+  the update-apply boot played stock (the expected fail-open — the
+  20MB DE staging ran DURING that boot's anim open); the SECOND
+  boot = **THE BRANDED ANIMATION, owner-confirmed**. The full chain
+  now: 0001-0008 + 0010 + 0011 + 0012, all reverse-check green.
+- **THE RELEASE STAGING FINALIZED (awaiting the owner's publish
+  word)**: boot-rootmyandroid-crosshatch-v26.12.27.img = BUILD-12
+  (sha256 53b40446a24feedd1afd2d87431d0275ccf8aef6168bb68d6e793f9c6e
+  f0aa64) + rma-bootanimation-crosshatch-v26.12.27.zip (the module)
+  + the stamped notes (release-crosshatch-v26.12.27.md). Both
+  verified live on the device: the branded boot + root + the manager
+  pairing.
 - **THE LOOP-CHECK BUG (root-caused)**: the build loop's completion
   check tests `/src/arch/arm64/boot/Image.gz` — a CONTAINER-side
   path that never exists on the host where the loop runs → the loop
