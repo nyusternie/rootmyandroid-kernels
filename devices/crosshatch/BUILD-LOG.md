@@ -442,3 +442,23 @@ context=u:r:ksu:s0.
   BUILD-13 — the A12 log tags differ from A13's, pull the FULL
   logcat around the anim pid). The release ships AFTER the
   animation works (owner order).
+
+- **BUILD-15 = THE ANIMATION COMPLETE, OWNER-CONFIRMED (2026-12-27,
+  verbatim: "YES! confirmed! i can see the animation").** The 0014
+  plaintext+retry build (stamp `#6 Sun Dec 27 16:12:36 UTC 2026`, md5
+  73ab19ca…), flashed v0.16. THE BOOT RECEIPT: `[3.182] stock
+  animation open, trying substitute` → `[3.182] /data not ready,
+  waiting for the mount` → **`[4.836] serving
+  /data/rma/bootanimation.zip (20307419 bytes)`** — the retry covered
+  the late mount exactly as designed; the branded animation then
+  played at boot, owner-verified on the reboot. THE FLEET-UNIFORM
+  RULING (owner: "I WOULD MUCH RATHER BE CONSISTENT ACROSS ALL
+  BUILDS... SAFER WAY TO MANAGE OUR MODULES (BY 3RD-PARTIES)"):
+  /data/rma/bootanimation.zip = THE contract slot (drop any valid
+  zip, the kernel serves it; bad/missing = stock plays) — the redfin
+  0006 ports the same vehicle + its build-39 is IN FLIGHT. The final
+  module staged: rma-bootanimation-crosshatch-v26.12.27.zip (sha256
+  ee759c2a…) = module.prop + post-fs-data.sh + the 20,307,419-B
+  asset; the release notes carry the fresh shas + the corrected
+  display string (Working — Version v26.12.27-pixel3 (33306-5)).
+  DEVICE #2 IS FULLY DONE — pending only the owner's publish word.
