@@ -74,7 +74,7 @@ fi
 # RECIPE, never from git history at build time).
 KSU_CLASS="${KSU_CLASS:-next}"
 KSU_NEXT_VERSION_OVERRIDE=33306
-KSU_NEXT_VERSION_TAG_OVERRIDE="v3.4.0-legacy-pixel5"
+KSU_NEXT_VERSION_TAG_OVERRIDE="v26.12.27-pixel5"
 
 echo ">> merging $FRAG over the base (merge-only; resolution follows with the LLVM=1 vars on the make command line)"
 # 2026-12-24 ROOT FIX: this tree's OWN Makefile carries the LLVM toolchain
