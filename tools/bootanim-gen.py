@@ -11,7 +11,10 @@ import math, os, zipfile
 from PIL import Image, ImageFilter, ImageDraw, ImageFont
 from collections import deque
 
-W, H, FPS = 1080, 2280, 60
+import sys
+# Panel geometry per device (the recipe law): redfin = 1080x2280,
+# crosshatch = 1080x2160. Usage: bootanim-gen.py [W H] (defaults = redfin).
+W, H, FPS = (int(sys.argv[1]) if len(sys.argv) > 2 else 1080), (int(sys.argv[2]) if len(sys.argv) > 2 else 2280), 60
 BG = (13, 15, 18)          # #0d0f12 brand dark
 GREEN = (61, 220, 132)      # #3ddc84
 ICONBG = (12, 15, 24)         # the 1024 render's dark navy field (corner)
