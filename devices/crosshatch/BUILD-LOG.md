@@ -267,3 +267,25 @@ context=u:r:ksu:s0.
   (proven offline) → verdict=1 → appid=10207 → the install gate
   (allowed_for_su = is_manager() || allowlist, perm.c:30) → the fd
   installs → the manager pairs.
+- **BUILD-10 (the FBE fix) FLASHED + READ = THE PAIRING.** The ring:
+  `sign: hash=79e590113c4c4c0c222978e413a5faa801666957b1212a328e46c00c69821bf7`
+  (the EXACT expected cert hash) → `sign: stage=9 valid=1` (the full v2
+  walk PASSED) → `throne: candidate=...com.rifsxd.ksunext.../base.apk
+  verdict=1` → `state: manager_appid=10207` → ksud_present=1 after the
+  manager open. **The manager shows WORKING** (the owner's screen) and
+  after the Superuser grant for Shell: **`su -c id` → uid=0(root)
+  gid=0(root) groups=0(root) context=u:r:ksu:s0; `uname -r` =
+  4.9.270-g862f51bac900-ab7613625+** — OUR KERNEL, ROOTED, DEVICE #2
+  COMPLETE. Version reads v0.0.0 (30290-5): the UAPI matches (-5) and
+  the pairing accepted — the version/TAG pins (the redfin build.sh:76-77
+  class: KSU_VERSION_OVERRIDE=33306 + KSU_VERSION_TAG_OVERRIDE=
+  v3.4.0-legacy-pixel5, consumed by the $NEXT kernel/Kbuild:106-121)
+  ride the release build as the metadata rider.
+- **THE CLOSE-OUT LADDER**: the $NEXT tree reset to the pin (all TEMP
+  wires die: the ten ring wires + the 18 apk_sign stage wires +
+  ksu_trace.c/h + the Kbuild line + the dump branch) → the tracked
+  re-apply (0002/0005/0006/0008 via integrate.sh) + the wire-free 0010
+  mint ($NEXT-relative, machine-counted, reverse-check) → the full
+  mrproper BUILD-11 (the release discipline, the proven .config
+  preserved + restored) with the version pins → flash → re-verify the
+  pairing → the date-named release.
