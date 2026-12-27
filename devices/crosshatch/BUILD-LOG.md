@@ -393,13 +393,30 @@ context=u:r:ksu:s0.
   the session mid-command (exit 255, nothing after ran). THE LAW
   STANDS: the pkill ALWAYS in its OWN ssh call, bare of any other
   string carrying the pattern.
-- **THE RELEASE STAGING (final form — awaiting the owner's publish
-  word after the display check)**: boot-rootmyandroid-crosshatch-
-  v26.12.27.img = **BUILD-13** (the animation kernel + the
-  v26.12.27-pixel3 tag; sha256 stamped at staging) +
-  rma-bootanimation-crosshatch-v26.12.27.zip (the module, live-
-  verified) + the stamped notes. Both verified live on the device:
-  the branded boot + root + the manager pairing.
+- **THE BOOT-TIME RACE, ROOT-CAUSED LIVE (2026-12-27, the
+  v26.12.27-pixel3 build's first boot)**: the branded animation did
+  NOT play and the screen stayed BLACK (no stock either — the A12
+  anim renders nothing on movie-load failure). The dmesg: `bootanim:
+  stock animation open, trying substitute` at t=3.126s then
+  **`no substitute (-2), stock passthrough`** — -2 = ENOENT, the 4.9
+  fscrypt NO-KEY NAME-LOOKUP CLASS (an encrypted-name lookup without
+  the directory key returns ENOENT, not ENOKEY). THE TIMING DECODE:
+  the bootanim opens at t≈3.1s; the 0010 keyring borrow rides the
+  THRONE SCAN which runs at the KSU post-fs-data event (t≈10s, the
+  ksud module line confirms) — ksu_cred->session_keyring = NULL at
+  the open. THE MANUAL-LAUNCH PROOF (the redfin class): with the
+  keyring long since borrowed, `su -c bootanimation` → the hook
+  served the full 20307419-byte asset (`serving
+  /data/system_de/rma/bootanimation.zip` in dmesg) — the machinery
+  end-to-end ALIVE; the only failure = the race.
+- **THE FIX (0013-next-fbe-keyring-ondemand)**: the redirect-local
+  borrow — `ksu_grab_session_keyring_early()` called inside
+  ksu_handle_bootanim_open right before the substitute open (a
+  self-contained copy of the 0010 logic; the cmpxchg makes the
+  double-borrow safe — whichever of the redirect or the throne scan
+  fires first publishes). Minted via the temp-commit dance
+  (65 lines, 3 hunks, reverse-check PASS). BUILD-14 = the fix
+  build.
 - **THE LOOP-CHECK BUG (root-caused)**: the build loop's completion
   check tests `/src/arch/arm64/boot/Image.gz` — a CONTAINER-side
   path that never exists on the host where the loop runs → the loop
