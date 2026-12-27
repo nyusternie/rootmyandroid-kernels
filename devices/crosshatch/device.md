@@ -126,13 +126,14 @@ with the container env `LD_LIBRARY_PATH=/opt/tc/clang/lib64`
 - The vehicle: KSU-Next v3.4.0-legacy-pixel5 @ 8869bd768d66 (the pinned
   commit, same as redfin). Manual hooks (CONFIG_KSU_MANUAL_HOOK=y; the
   kprobes + syscall-table hooks OFF — the same fragment as redfin's).
-- The recipe = patches-next/0001-0008 (see BUILD-LOG for the paid
-  error ladder). The 4.9 needs: the header-split shims (0004), the
+- The recipe = patches-next/0001-0008 + 0010 (0009 = the TEMP
+  debug-wire number, retired; see BUILD-LOG for the paid error
+  ladder). The 4.9 needs: the header-split shims (0004), the
   KSU compat-layer includes (0005/0006), **the reboot-nr seccomp
   bypass (0007) — Android 12's app seccomp blocks the reboot syscall
   that the KSU driver-install rides (A13 allows it); without 0007 the
   manager shows "Unsupported | Not integrated" and the ksud logs
-  "driver install syscall was blocked by seccomp"** — and **the
+  "driver install syscall was blocked by seccomp"** — **the
   kernel_read 4.9-compat completion (0008)**: KSU-Next's newer code
   calls the NEW (4.14+) `kernel_read(file, buf, count, pos)` in four
   places; 4.9's prototype is `kernel_read(file, loff_t offset, char
@@ -142,7 +143,15 @@ with the container env `LD_LIBRARY_PATH=/opt/tc/clang/lib64`
   manager signature verdicts 0 → "Unsupported | Not integrated"
   EVEN WITH 0007 in. 0008 routes the four sites (apk_sign.c EOCD,
   throne_tracker.c packages.list reader ×2, ksud_integration.c
-  module rc) through ksu_kernel_read_compat.
+  module rc) through ksu_kernel_read_compat — and **THE 4.9-FBE
+  SESSION-Keyring FIX (0010)**: the Pixel 3 is FBE-encrypted and
+  the 4.9 fscrypt master-key lookup runs request_key() against the
+  CALLER'S KEYRING CHAIN; ksu_cred (kernel-thread-derived) has NO
+  session keyring → every APK open in the throne scan fails
+  `-ENOKEY` (-126) → verdict=0 forever. 0010 borrows PID 1's
+  session keyring into ksu_cred (cmpxchg-publish, idempotent).
+  One of the very few 4.9+FBE devices (4.19 = fscrypt-v2,
+  cred-independent; other 4.9s = FDE) — upstream has no answer.
 - THE 4.9 SWEEP LAW: after any KSU source refresh, run
   `grep -rn "kernel_read(\|kernel_write(" <src>/KernelSU-Next/kernel/ |
   grep -v ksu_kernel | grep -v probe_kernel_write` — the output must
@@ -157,3 +166,16 @@ with the container env `LD_LIBRARY_PATH=/opt/tc/clang/lib64`
   -I/src/drivers/clk/qcom/mdss -I/src/drivers/gpu/msm
   -I/src/drivers/thermal") — Kbuild's if_changed stores the exact
   command per object; any delta = a rebuild wave.
+- THE VERSION-PIN LAW (the release rider): the build invocation
+  carries `KSU_VERSION_OVERRIDE=33306` +
+  `KSU_VERSION_TAG_OVERRIDE=v3.4.0-legacy-pixel5` (consumed by the
+  $NEXT kernel/Kbuild:106-121 — the redfin build.sh:76-77 class).
+  Without them the manager reads back v0.0.0 (30290-5): functional
+  (UAPI matches) but wrong metadata — the version comes from the
+  recipe, never git history.
+- THE MINT-DISEASE LAW: a tracked-patch mint NEVER runs `git diff`
+  on a dirty tree — it captures foreign uncommitted state (0006
+  once carried integrate's own disable + 0002 + 0005; 0001 carried
+  the Makefile wiring integrate.sh owns). The discipline: commit the
+  base temp → apply the payload → diff → reset; or whole-file-section
+  surgery leaving the other hunks machine-counted.
