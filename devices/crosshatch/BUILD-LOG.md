@@ -373,13 +373,33 @@ context=u:r:ksu:s0.
   20MB DE staging ran DURING that boot's anim open); the SECOND
   boot = **THE BRANDED ANIMATION, owner-confirmed**. The full chain
   now: 0001-0008 + 0010 + 0011 + 0012, all reverse-check green.
-- **THE RELEASE STAGING FINALIZED (awaiting the owner's publish
-  word)**: boot-rootmyandroid-crosshatch-v26.12.27.img = BUILD-12
-  (sha256 53b40446a24feedd1afd2d87431d0275ccf8aef6168bb68d6e793f9c6e
-  f0aa64) + rma-bootanimation-crosshatch-v26.12.27.zip (the module)
-  + the stamped notes (release-crosshatch-v26.12.27.md). Both
-  verified live on the device: the branded boot + root + the manager
-  pairing.
+- **THE VERSION-DISPLAY RULING (owner 2026-12-27, binding — the
+  fleet law)**: the KSU version tag we bake = **`vYY.MM.DD-<device>`**
+  — OUR date-based versioning + the device token (the manager display
+  on a Pixel 3 reads "Working — Version v26.12.27-pixel3 (33306-5)").
+  The upstream tag (v3.4.0-legacy-pixel5) NEVER ships in the display
+  again — owner verbatim: "I DO NOT UNDERSTAND WHY YOU FEEL COMPELLED
+  TO FOLLOW 'UPSTREAM', SINCE THESE ARE OUR OWN CUSTOM KERNELS".
+  The (33306-5) suffix = the engine internals (the KSU build-class
+  number the manager functionally reads + the UAPI level it verifies)
+  — display-adjacent but functional, stays. The KERNEL version string
+  (4.9.270-g…-ab…) = the Linux FACT + the vermagic compatibility
+  anchors — not a branding surface (the -ab marker = what the stock
+  wlan module checks; the base = which Linux it IS). The redfin's
+  next build adopts the same tag form.
+- **THE PKILL FOOT-GUN PAID FOR AGAIN (the 4th instance)**: the
+  pkill + the sed + the LAUNCH in ONE ssh session = the session's own
+  cmdline contains the literal "build-3-loop.sh" → pkill -f kills
+  the session mid-command (exit 255, nothing after ran). THE LAW
+  STANDS: the pkill ALWAYS in its OWN ssh call, bare of any other
+  string carrying the pattern.
+- **THE RELEASE STAGING (final form — awaiting the owner's publish
+  word after the display check)**: boot-rootmyandroid-crosshatch-
+  v26.12.27.img = **BUILD-13** (the animation kernel + the
+  v26.12.27-pixel3 tag; sha256 stamped at staging) +
+  rma-bootanimation-crosshatch-v26.12.27.zip (the module, live-
+  verified) + the stamped notes. Both verified live on the device:
+  the branded boot + root + the manager pairing.
 - **THE LOOP-CHECK BUG (root-caused)**: the build loop's completion
   check tests `/src/arch/arm64/boot/Image.gz` — a CONTAINER-side
   path that never exists on the host where the loop runs → the loop
