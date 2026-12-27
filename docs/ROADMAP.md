@@ -33,13 +33,13 @@ own UI, our own versioning, zero dependency on the upstream app.
 3. The standalone KernelSU manager = optional, then unnecessary, for
    RMA users.
 
-**License note (the honest constraint):** the KernelSU manager APK
-is GPL-3.0. Reusing its *code* inside the RMA app carries GPL-3.0
-obligations (source disclosure of the derived parts). Speaking the
-supercall ABI from our own clean implementation carries none — the
-ABI is a boundary, and the kernel side we already build is GPL-2.0
-in our tree. The implementation-path decision (reuse vs clean-room)
-is a future call.
+**Implementation path (owner ruling 2026-12-27, SETTLED — not a
+future call): CLEAN-ROOM. No GPL-3.0 code ever enters the RMA
+monorepo.** We speak the supercall ABI from our own original
+implementation — the ABI is a protocol boundary (and the kernel side
+we already build is GPL-2.0 inside our kernel tree). Behavior may be
+observed and matched; code is never copied. Same policy as everything
+else we ship in the monorepo.
 
 **Precedent in this repo:** the TIER-B unverified-class program
 (docs/TIER-B-UNVERIFIED-CLASS.md) is the intake pipeline; the manager
