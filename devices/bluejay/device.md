@@ -88,3 +88,26 @@ dtbo/initramfs/vendor_dlkm, 317 modules). Kernel = **6.1.124**
 (the mixed-build prebuilts = internal-only; decoded, never used).
 Next: the phone-free factory verification, the AVB-footer
 packaging, a device in hand, then the KSU port.
+
+## BUILD-10: THE KSU FLEET KERNEL — COMPLETE (2026-12-28, see BUILD-LOG.md)
+
+The full port shipped in-session (builds 2-10): KernelSU-Next
+v3.4.0-legacy @ 8af3d4f (kernel/ + uapi/ → aosp/drivers/kernelsu;
+KPROBES+KALLSYMS in the GKI base = the drop-in class, NO manual
+hooks) + the fleet-uniform animation vehicle (the 6.1 do_sys_openat2
+hook + the /data/rma plaintext redirect). The receipts: version
+override **33306** + tag **v26.12.28-pixel6a** in-binary;
+System.map carries `ksu_handle_bootanim_open` + `ksu_dup_sepolicy`.
+Patches 0001-0005 tracked. The upstream sepolicy link bug (the
+5.10-6.9 macro file-locality bug) decoded + fixed. The kleaf env
+lesson: the fleet pins ride IN-SOURCE in the Kbuild (--action_env
+never reaches the kernel make).
+
+THE FLASH GATE (the two owner items): (1) the current bluejay
+factory build ID (the JS walls blocked every programmatic route —
+the owner's 30-second browser lookup) → the tgz → the stock
+boot.img → the AVB footer splice (our dist footer = unsigned;
+the redfin law); (2) a Pixel 6a in hand. Then: splice → release
+packaging (`rootmyandroid-bluejay-v26.12.28` class) → flash day →
+the manager pairing proof ((33306-5)) → the animation vehicle
+live proof.
