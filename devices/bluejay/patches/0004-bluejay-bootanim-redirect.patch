@@ -1,0 +1,141 @@
+diff --git a/drivers/kernelsu/infra/bootanim_redirect.c b/drivers/kernelsu/infra/bootanim_redirect.c
+new file mode 100644
+index 000000000..9f249f685
+--- /dev/null
++++ b/drivers/kernelsu/infra/bootanim_redirect.c
+@@ -0,0 +1,135 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * RMA bootanimation open-redirect.
++ *
++ * Serves a /data-resident animation zip in place of the verity
++ * read-only /product stock animations. The stock animation reader
++ * mmaps the zip it opens (verified live on redfin: the zip is
++ * served through page faults, not read(2)), so a read-path proxy
++ * can never see it — the redirect happens at open time instead:
++ * when the resolved path is one of the stock animation zips AND a
++ * substitute exists, the file returned by do_sys_openat2() is
++ * swapped for the substitute. fstat, mmap and reads then all
++ * operate on the substitute's own inode and address_space, so no
++ * size or offset adjustment is ever needed.
++ *
++ * Fail-open: with no substitute file, the stock file passes
++ * through untouched and the stock animation plays.
++ *
++ * Fleet-uniform vehicle (the /data/rma plaintext contract): a new
++ * top-level /data dir carries no fscrypt xattr, so the substitute
++ * needs no keyring at all — /data can still be mounting when the
++ * bootanim open fires (t~3s), so retry on ENOENT only, bounded:
++ * the bootanim thread waits, the logo holds a moment longer, then
++ * the branded animation plays. Deterministic. Remove the zip and
++ * the stock animation returns — no brick is possible.
++ */
++
++#include <linux/cred.h>
++#include <linux/dcache.h>
++#include <linux/delay.h>
++#include <linux/err.h>
++#include <linux/fcntl.h>
++#include <linux/fs.h>
++#include <linux/kernel.h>
++#include <linux/path.h>
++#include <linux/string.h>
++
++#include "objsec.h"
++
++#include "ksu.h"
++
++static const char *const stock_animations[] = {
++	"/product/media/bootanimation.zip",
++	"/product/media/bootanimation-dark.zip",
++};
++
++static const char substitute_animation[] =
++	"/data/rma/bootanimation.zip";
++
++static bool is_stock_animation(struct file *fp)
++{
++	const char *name;
++	char buf[256];
++	char *dpath;
++	int i;
++
++	/*
++	 * This fires for every open on the system: cheap checks first.
++	 * Only files literally named bootanimation(-dark).zip ever pay
++	 * for the d_path() walk.
++	 */
++	if (!d_is_reg(fp->f_path.dentry))
++		return false;
++	name = fp->f_path.dentry->d_name.name;
++	if (strcmp(name, "bootanimation.zip") != 0 &&
++	    strcmp(name, "bootanimation-dark.zip") != 0)
++		return false;
++
++	dpath = d_path(&fp->f_path, buf, sizeof(buf));
++	if (IS_ERR(dpath))
++		return false;
++
++	for (i = 0; i < ARRAY_SIZE(stock_animations); i++) {
++		if (strcmp(dpath, stock_animations[i]) == 0)
++			return true;
++	}
++	return false;
++}
++
++int ksu_handle_bootanim_open(struct file **fp)
++{
++	struct file *orig = *fp;
++	struct file *sub;
++	const struct cred *old_cred;
++	int attempt;
++	struct file_security_struct *orig_fsec;
++	struct file_security_struct *sub_fsec;
++
++	if (!is_stock_animation(orig))
++		return 0;
++
++	pr_info("bootanim: stock animation open, trying substitute\n");
++
++	/*
++	 * The opening task (bootanim) holds no permissions on /data —
++	 * open the substitute with KernelSU's authorized credentials,
++	 * then hand the file back to the caller.
++	 */
++	for (attempt = 0; attempt < 80; attempt++) {
++		old_cred = override_creds(ksu_cred);
++		sub = filp_open(substitute_animation,
++				orig->f_flags & (O_ACCMODE | O_NONBLOCK), 0);
++		revert_creds(old_cred);
++		if (!IS_ERR(sub) || PTR_ERR(sub) != -ENOENT)
++			break;
++		if (!attempt)
++			pr_info("bootanim: /data not ready, waiting for the mount\n");
++		msleep(100);
++	}
++
++	if (IS_ERR(sub)) {
++		pr_info("bootanim: no substitute (%ld), stock passthrough\n",
++			PTR_ERR(sub));
++		return 0;
++	}
++
++	/*
++	 * Impersonate the stock file's SELinux label: downstream use of
++	 * the descriptor (mmap of the animation zip) re-checks the file's
++	 * label against the bootanim domain, which is already authorized
++	 * for the STOCK animation's label. Copy the blob verbatim so no
++	 * policy change is ever required.
++	 */
++	orig_fsec = (struct file_security_struct *)orig->f_security;
++	sub_fsec = (struct file_security_struct *)sub->f_security;
++	if (orig_fsec && sub_fsec)
++		*sub_fsec = *orig_fsec;
++
++	pr_info("bootanim: serving %s (%lld bytes)\n", substitute_animation,
++		i_size_read(file_inode(sub)));
++
++	fput(orig);
++	*fp = sub;
++	return 1;
++}

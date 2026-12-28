@@ -1,0 +1,21 @@
+diff --git a/BUILD.bazel b/BUILD.bazel
+index 8e09459..3f45e12 100644
+--- a/BUILD.bazel
++++ b/BUILD.bazel
+@@ -18,7 +18,7 @@ load("//private/devices/google/common/kleaf:create_file.bzl", "create_file")
+ load("//private/devices/google/gs101:constants.bzl", "GS101_DTBS", "GS101_MODULE_OUTS")
+ load(":constants.bzl", "BLUEJAY_DTBOS")
+ 
+-exports_files(["bluejay_defconfig"])
++exports_files(["bluejay_defconfig", "ksu.fragment"])
+ 
+ kernel_build_config(
+     name = "build_config",
+@@ -52,6 +52,7 @@ filegroup(
+         # do not sort
+         "//private/devices/google/gs101:defconfig_fragments",
+         "bluejay_defconfig",
++        "ksu.fragment",
+     ],
+ )
+ 

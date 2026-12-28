@@ -75,3 +75,4 @@ def build(W, H, FPS, out):
 base = os.path.dirname(os.path.abspath(__file__))
 build(1080, 2280, 60, os.path.join(base, "bootanimation-new-redfin.zip"))
 build(1080, 2160, 60, os.path.join(base, "bootanimation-new-crosshatch.zip"))
+build(1080, 2400, 60, os.path.join(base, "bootanimation-new-bluejay.zip"))
