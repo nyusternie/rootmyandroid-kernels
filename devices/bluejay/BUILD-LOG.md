@@ -94,3 +94,76 @@ Linux version 6.1.124-android14-11-ga4662a84a15f
 `build_pantah.sh` sits beside `build_bluejay.sh` in the same
 workspace — the Pixel 7 lane = this recipe with `--config=pantah`.
 Every decode above transfers.
+
+## 2026-12-28 — builds 2-10: THE KSU + FLEET-VEHICLE KERNEL — COMPLETE
+
+The port arc, every rung live-paid (the full ladder; ~10 min per
+rung — the kernel make = one kleaf action, silent, errors only).
+
+### The integration class: NO manual hooks needed
+
+The GKI base (gki_defconfig:94/44) carries CONFIG_KPROBES=y +
+CONFIG_KALLSYMS_ALL=y — the KSU-Next DEFAULT kprobe mode IS the
+integration. The crosshatch 0001-class manual-hook set, the 4.9
+shims, the path_umount backport, the seccomp bypass: ALL NOT NEEDED.
+
+### The source drop
+
+KernelSU-Next **v3.4.0-legacy @ 8af3d4fec33be32fa5d3f8dae4f380fac45bf2cd**
+(`git fetch --depth=1 origin tag v3.4.0-legacy`) → copy kernel/ AND
+uapi/ (the uapi headers are kernel-build inputs; missing them =
+`'uapi/app_profile.h' file not found`) → aosp/drivers/kernelsu/.
+Wire: drivers/{Kconfig (source line BEFORE endmenu),Makefile
+(obj-$(CONFIG_KSU))} + ksu.fragment (CONFIG_KSU=y) + the BUILD.bazel
+defconfig_fragments.
+
+### The error ladder (each = a strict-flags rung vs the legacy source)
+
+1. `uapi/app_profile.h not found` → the uapi/ drop (build-4).
+2. `-Wimplicit-fallthrough` in policy/allowlist.c → the `fallthrough;`
+   attribute (build-5).
+3. implicit decls: ksu_dup/destroy_sepolicy → sepolicy.h prototypes
+   (build-6).
+4. `-Wformat` in supercall.c (216/222/230) → %p / %llx (build-7).
+5. **THE UPSTREAM LINK BUG (build-8/9, decoded)**: rules.c defines
+   SELINUX_POLICY_INSTEAD_SELINUX_SS at >=5.10 for ITS OWN translation
+   unit + calls ksu_dup/destroy_sepolicy; sepolicy.c compiled its
+   defining half OUT (the macro = file-local) → undefined symbols at
+   link on every 5.10-6.9 kernel. THE FIX: the macro mirror in
+   sepolicy.c (0005) — then the kernel LINKED.
+6. **THE KLEAF ENV LESSON (decoded)**: bazel `--action_env` does NOT
+   reach the kernel make (the kleaf sandbox scrubs it — the log shows
+   "version fallback: 1 / tag: v0.0.1" despite the flags). THE FLEET
+   PINS RIDE IN-SOURCE in the Kbuild: KSU_VERSION_OVERRIDE := 33306 +
+   KSU_VERSION_TAG_OVERRIDE := v26.12.28-pixel6a.
+
+### THE BUILD-10 RECEIPTS (COMPLETE, zero errors)
+
+- `-- KernelSU-Next version override: 33306` + `tag: v26.12.28-pixel6a`
+- Banner: `6.1.124-android14-11-ga4662a84a15f-dirty` (the -dirty =
+  the source-drop class, cosmetic; the redfin/crosshatch shipped the
+  same and the vendor modules loaded).
+- **System.map: `T ksu_handle_bootanim_open` + `T ksu_dup_sepolicy`**
+  — the root machinery AND the fleet-uniform animation vehicle both
+  linked in. dist/boot.img 53,477,376 B + Image 35,559,936 B.
+- The build: `build_bluejay.sh --config=use_source_tree_aosp
+  --download_prebuilt_gki_fips140=false` (NO env flags — in-source now).
+
+### The animation asset
+
+bootanimation-new-bluejay.zip 26,899,468 B (1080×2400@60, the
+new-modern-robot rev-3 motion) — generated + staged in the working
+dir (media boot-anim/); the generator's bluejay line pushed to
+tools/bootanim-gen-newrobot.py.
+
+### Open (the phone-gated set)
+
+- The AVB splice: our dist boot.img carries an UNSIGNED footer (algo
+  0, pk 0 B — decoded live); the flash path needs the factory-footer
+  splice (the redfin law). THE FACTORY BLUEJAY BOOT = the blocker:
+  the factory-images page + the bulletin = JS walls, ci.android.com
+  404, the Wayback offline, archive.today challenge-walled — the
+  OWNER's 30-second browser lookup (the current bluejay factory build
+  ID) unblocks the download → the splice.
+- The flash/boot proof: a Pixel 6a in hand (none in the fleet).
+- The KSU manager pairing test (the (33306-5) contract) = at flash day.
