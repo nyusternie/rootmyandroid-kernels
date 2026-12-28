@@ -1,0 +1,32 @@
+# Source pin — bluejay (Pixel 6a), GS101 Tensor, the A16/6.1 GKI class
+# PINNED 2026-12-27: the CURRENT-generation source (Android 16 era).
+#
+# THE CLASS SHIFT (read device.md FIRST): bluejay's current firmware =
+# the Android 16 generation with a 6.1 kernel — NOT the 5.10 launch-era
+# class. The source = a MANIFEST-driven workspace (82 projects: kernel/
+# common @ android-gs-bluejay-6.1-android16 + private/google-modules/* +
+# this device-config repo), built by Google's own build_bluejay.sh
+# (kleaf/Bazel). The old fetch.sh single-repo class DOES NOT APPLY.
+#
+# THE PIN FACTS (live-verified 2026-12-27):
+#   - manifest branch android-gs-bluejay-6.1-android16 = manifest commit
+#     3ca355a6f41854fae172d47e1234d46035f1127b (the reproducible
+#     assembly; <default revision> = the branch name on ALL 82 projects).
+#   - the device repo kernel/devices/google/bluejay branch tip =
+#     eaeadd8bebb00615ddf305d4423d9c459cff36bf (verified via the refs
+#     API; the alias android-gs-bluejay-android16 resolves to the SAME
+#     commit).
+#   - the 5.10 line ends at android-gs-bluejay-5.10-android15-qpr1
+#     (dbb0a32e...) = the PREVIOUS generation (an A15-era device target).
+#   - the PANTHER BRIDGE: devices/google/gs201 branch
+#     android-gs-pantah-6.1-android16 exists — the SAME class, one SoC
+#     apart (GS101 -> GS201). Every step here transfers.
+#
+# USAGE: tools/fetch-gs.sh bluejay (repo sync, NOT fetch.sh)
+MANIFEST_URL=https://android.googlesource.com/kernel/manifest
+MANIFEST_BRANCH=android-gs-bluejay-6.1-android16
+MANIFEST_COMMIT=3ca355a6f41854fae172d47e1234d46035f1127b
+DEVICE_REPO=kernel/devices/google/bluejay
+DEVICE_REPO_COMMIT=eaeadd8bebb00615ddf305d4423d9c459cff36bf
+DEFCONFIG=bluejay_defconfig
+BUILD_ENTRY=build_bluejay.sh

@@ -77,3 +77,14 @@ hours class on the 4-vCPU box (kleaf/bazel, ~16G swap present).
 
 The `stamp` config stays (the version stamping); the mixed-build
 prebuilt path = documented above for provenance, never used by us.
+
+## BUILD-1: COMPLETE (2026-12-28) — see BUILD-LOG.md
+
+The stock-shape dist landed (boot.img v4-header 53.5 MB, Image/dtb/
+dtbo/initramfs/vendor_dlkm, 317 modules). Kernel = **6.1.124**
+(`android14-11` KMI, clang 17.0.2 hermetic). THE BUILD COMMAND:
+`build_bluejay.sh --config=use_source_tree_aosp
+--download_prebuilt_gki_fips140=false` — the local-source mode
+(the mixed-build prebuilts = internal-only; decoded, never used).
+Next: the phone-free factory verification, the AVB-footer
+packaging, a device in hand, then the KSU port.
