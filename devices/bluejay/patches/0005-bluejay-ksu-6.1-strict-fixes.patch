@@ -1,0 +1,101 @@
+Only in ./infra: bootanim_redirect.c
+diff -ru '--exclude=*.o' '--exclude=*.cmd' '--exclude=uapi' /root/work/ksu-next-src/kernel/Kbuild ./Kbuild
+--- /root/work/ksu-next-src/kernel/Kbuild	2026-12-28 16:18:41.793556458 +0000
++++ ./Kbuild	2026-12-28 18:09:07.064745393 +0000
+@@ -14,6 +14,7 @@
+ kernelsu-objs += infra/event_queue.o
+ kernelsu-objs += infra/seccomp_cache.o
+ kernelsu-objs += infra/su_mount_ns.o
++kernelsu-objs += infra/bootanim_redirect.o
+ 
+ ifneq ($(CONFIG_KSU_DISABLE_MANAGER),y)
+ kernelsu-objs += manager/apk_sign.o
+@@ -85,6 +86,12 @@
+ endif
+ endif
+ 
++# RMA fleet-law pins (2026-12-28, bluejay): the kleaf sandbox does not
++# forward bazel --action_env to the kernel make, so the version contract
++# pins in-source. Engine code (33306) + the date-based display tag.
++KSU_VERSION_OVERRIDE := 33306
++KSU_VERSION_TAG_OVERRIDE := v26.12.28-pixel6a
++
+ # Calculate version if git version is available
+ ifdef KSU_GIT_VERSION_VALID
+ $(eval KSU_VERSION=$(shell expr 30000 + $(KSU_GIT_VERSION) + 289))
+diff -ru '--exclude=*.o' '--exclude=*.cmd' '--exclude=uapi' /root/work/ksu-next-src/kernel/policy/allowlist.c ./policy/allowlist.c
+--- /root/work/ksu-next-src/kernel/policy/allowlist.c	2026-12-28 16:18:41.796556449 +0000
++++ ./policy/allowlist.c	2026-12-28 16:53:08.952398451 +0000
+@@ -499,7 +499,7 @@
+                 pr_info("migrated domain of profile: %s\n", profile->key);
+             }
+         }
+-        /* fall through */
++        fallthrough;
+     case 3:
+         if (profile->allow_su) {
+             profile->rp_config.profile.flags = FLAG_KSU_NO_NEW_PRIVS;
+diff -ru '--exclude=*.o' '--exclude=*.cmd' '--exclude=uapi' /root/work/ksu-next-src/kernel/selinux/sepolicy.c ./selinux/sepolicy.c
+--- /root/work/ksu-next-src/kernel/selinux/sepolicy.c	2026-12-28 16:18:41.797556446 +0000
++++ ./selinux/sepolicy.c	2026-12-28 18:18:54.574805772 +0000
+@@ -1160,6 +1160,17 @@
+     return add_genfscon(db, fs_name, path, ctx);
+ }
+ 
++/*
++ * RMA fix (2026-12-28, bluejay 6.1): rules.c defines this macro for
++ * its own translation unit at >= 5.10 (its line-26 idiom) and calls
++ * ksu_dup_sepolicy/ksu_destroy_sepolicy on that path — but this file
++ * compiled the defining half OUT (the macro is file-local upstream)
++ * = undefined symbols at link on 5.10-6.9. Mirror rules.c idiom.
++ */
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0)
++#define SELINUX_POLICY_INSTEAD_SELINUX_SS
++#endif
++
+ #ifdef SELINUX_POLICY_INSTEAD_SELINUX_SS
+ 
+ // https://github.com/torvalds/linux/commit/581646c3fb98494009671f6d347ea125bc0e663a
+diff -ru '--exclude=*.o' '--exclude=*.cmd' '--exclude=uapi' /root/work/ksu-next-src/kernel/selinux/sepolicy.h ./selinux/sepolicy.h
+--- /root/work/ksu-next-src/kernel/selinux/sepolicy.h	2026-12-28 16:18:41.797556446 +0000
++++ ./selinux/sepolicy.h	2026-12-28 17:02:51.714101596 +0000
+@@ -43,4 +43,9 @@
+ bool ksu_genfscon(struct policydb *db, const char *fs_name, const char *path,
+           const char *ctx);
+ 
+-#endif
+\ No newline at end of file
++/* sepolicy.c — prototypes (the 6.1 strict flags: implicit decls are
++ * hard errors; the legacy source relied on the older kernels warnings) */
++void ksu_destroy_sepolicy(struct selinux_policy *pol);
++struct selinux_policy *ksu_dup_sepolicy(struct selinux_policy *old_pol);
++
++#endif
+diff -ru '--exclude=*.o' '--exclude=*.cmd' '--exclude=uapi' /root/work/ksu-next-src/kernel/supercall/supercall.c ./supercall/supercall.c
+--- /root/work/ksu-next-src/kernel/supercall/supercall.c	2026-12-28 16:18:41.798556443 +0000
++++ ./supercall/supercall.c	2026-12-28 17:22:25.029402656 +0000
+@@ -213,13 +213,13 @@
+ 		uint64_t u_pptr = 0;
+ 		uint64_t u_ptr = 0;
+ 
+-		pr_info("sys_reboot: ppptr: 0x%lx \n", ppptr);
++		pr_info("sys_reboot: ppptr: %p \n", ppptr);
+ 
+ 		// arg here is ***, dereference to pull out **
+ 		if (copy_from_user(&u_pptr, (void __user *)*ppptr, sizeof(u_pptr)))
+ 			return 0;
+ 
+-		pr_info("sys_reboot: u_pptr: 0x%lx \n", u_pptr);
++		pr_info("sys_reboot: u_pptr: 0x%llx \n", u_pptr);
+ 
+ 		// now we got the __user **
+ 		// we cannot dereference this as this is __user
+@@ -227,7 +227,7 @@
+ 		if (copy_from_user(&u_ptr, (void __user *)u_pptr, sizeof(u_ptr)))
+ 			return 0;
+ 
+-		pr_info("sys_reboot: u_ptr: 0x%lx \n", u_ptr);
++		pr_info("sys_reboot: u_ptr: 0x%llx \n", u_ptr);
+ 
+ 		// for release
+ 		if (strncpy_from_user(release_buf, (char __user *)u_ptr, sizeof(release_buf)) < 0)
