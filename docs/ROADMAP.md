@@ -19,7 +19,8 @@ so the numbers stay until the app takes over.
 
 **Why this is possible:** the pairing contract is just a protocol.
 Our kernels implement the KernelSU supercall ABI themselves (the
-manual-hook integration in our source tree) — the manager is one
+manual-hook integration on redfin/crosshatch; the kprobe drop-in on
+the GKI/bluejay class) — the manager is one
 client of that protocol. The RMA app becomes another client: same
 supercalls (version query, module install, grant management), our
 own UI, our own versioning, zero dependency on the upstream app.
