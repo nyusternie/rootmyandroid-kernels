@@ -1,32 +1,32 @@
-# Source pin — bluejay (Pixel 6a), GS101 Tensor, the A16/6.1 GKI class
-# PINNED 2026-12-27: the CURRENT-generation source (Android 16 era).
+# Source pin — bluejay (Pixel 6a), GS101 Tensor, the A17/6.18 GKI class
+# RE-PINNED 2026-12-30 (the CLASS SHIFT — the owner's factory facts
+# unlocked it: the current bluejay firmware = 17.0.0 CP4A.261205.008.B2,
+# Dec 2026, factory zip bluejay-cp4a.261205.008.b2-factory-be7eb8ff.zip,
+# sha256 be7eb8ffadb5041ff415e43cac02f85404b771cb0c1a91dfd8ce6ddfba22253b).
 #
-# THE CLASS SHIFT (read device.md FIRST): bluejay's current firmware =
-# the Android 16 generation with a 6.1 kernel — NOT the 5.10 launch-era
-# class. The source = a MANIFEST-driven workspace (82 projects: kernel/
-# common @ android-gs-bluejay-6.1-android16 + private/google-modules/* +
-# this device-config repo), built by Google's own build_bluejay.sh
-# (kleaf/Bazel). The old fetch.sh single-repo class DOES NOT APPLY.
+# THE CLASS-SHIFT LAW (verified live 2026-12-30): android-gs-bluejay-6.1-
+# android16 was the LAST device-named bluejay branch — the A17 era moved to
+# SoC-class names: **gs-android17-6.18-gs101** = the bluejay's A17 kernel
+# class (kernel 6.18 GKI, android17-6.18 KMI). The prior 6.1-A16-class
+# BUILD-1/BUILD-10 kernels are OBSOLETE for the current firmware (the
+# vendor/boot chain moved with the GKI generation). The recipe knowledge
+# carries (kleaf/Bazel, the KSU drop-in class, the mixed-build lesson);
+# the ANIMATION HOOK needs the 6.18 re-port (do_sys_openat2 moved again).
 #
-# THE PIN FACTS (live-verified 2026-12-27):
-#   - manifest branch android-gs-bluejay-6.1-android16 = manifest commit
-#     3ca355a6f41854fae172d47e1234d46035f1127b (the reproducible
-#     assembly; <default revision> = the branch name on ALL 82 projects).
-#   - the device repo kernel/devices/google/bluejay branch tip =
-#     eaeadd8bebb00615ddf305d4423d9c459cff36bf (verified via the refs
-#     API; the alias android-gs-bluejay-android16 resolves to the SAME
-#     commit).
-#   - the 5.10 line ends at android-gs-bluejay-5.10-android15-qpr1
-#     (dbb0a32e...) = the PREVIOUS generation (an A15-era device target).
-#   - the PANTHER BRIDGE: devices/google/gs201 branch
-#     android-gs-pantah-6.1-android16 exists — the SAME class, one SoC
-#     apart (GS101 -> GS201). Every step here transfers.
-#
-# USAGE: tools/fetch-gs.sh bluejay (repo sync, NOT fetch.sh)
+# THE PIN FACTS (verified live 2026-12-30):
+#   - the A17 manifest = kernel/manifest branch gs-android17-6.18-gs101
+#     (58 projects; NO per-device config project — the device config lives
+#     in kernel/google-modules/raviole-device → private/google-modules/soc/gs:
+#     build_slider.sh + device.bazelrc there; kleaf/Bazel class).
+#   - kernel/common @ revision android17-6.18 (the 6.18 GKI base).
+#   - BUILD ENTRY: build_slider.sh (the soc/gs device.bazelrc route; the
+#     bluejay target decodes at BUILD-1 — the A16 build_bluejay.sh class
+#     is superseded).
+#   - the factory compose base: CP4A.261205.008.B2 (the stock init_boot +
+#     the AVB chain — the redfin partition-footer law rides).
 MANIFEST_URL=https://android.googlesource.com/kernel/manifest
-MANIFEST_BRANCH=android-gs-bluejay-6.1-android16
-MANIFEST_COMMIT=3ca355a6f41854fae172d47e1234d46035f1127b
-DEVICE_REPO=kernel/devices/google/bluejay
-DEVICE_REPO_COMMIT=eaeadd8bebb00615ddf305d4423d9c459cff36bf
-DEFCONFIG=bluejay_defconfig
-BUILD_ENTRY=build_bluejay.sh
+MANIFEST_BRANCH=gs-android17-6.18-gs101
+# MANIFEST_COMMIT: pin post-sync at BUILD-1 (the branch tip moves; the
+# build book carries the verified commit).
+DEVICE_REPO_COMMIT=
+BUILD_ENTRY=build_slider.sh
