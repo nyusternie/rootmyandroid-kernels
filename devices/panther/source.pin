@@ -1,0 +1,40 @@
+# Source pin — panther (Pixel 7), GS201 Tensor G2, the 5.10 GKI class
+# PINNED 2026-12-30 after the source-availability research (below).
+#
+# THE EOL WIPE (the research verdict, live-verified 2026-12-30): Google
+# DELETED the Pixel 7/7 Pro kernel branches — kernel/manifest carries NO
+# android-gs-panther/cheetah branches (felix/lynx/tangorpro survive;
+# panther/cheetah do NOT — the P7 series EOL'd mid-2025 and the branch
+# wipe followed). The Google-side source route is DEAD.
+#
+# THE GOS-ARCHIVE ROUTE (the way in): the owner's P7 runs GrapheneOS —
+# and the GrapheneOS-Archive org keeps the complete final sources:
+#   - kernel_manifest-pantah @ 14 (the P7's OWN manifest; 57 projects;
+#     "pantah"/"cloudripper" = the GS201 dev-platform names — the
+#     panther/cheetah class), pinned at the manifest HEAD below.
+#   - kernel_gs @ 14 — the kernel repo (5.10 slider class) WITH THE
+#     FULL PANTHER + CHEETAH DEVICE TREES IN-TREE
+#     (arch/arm64/boot/dts/google/gs201-panther-*.dts, gs201-cheetah-*.dts
+#     — NO separate device-config project needed; verified in the clone).
+#   - the AOSP side pinned at the TAG refs/tags/android-14.0.0_r0.64
+#     (tags survive the EOL branch wipe — reproducible).
+# The manifest's grapheneos remote (github.com/GrapheneOS/) redirects to
+# GrapheneOS-Archive (GitHub org-rename redirects work with repo sync).
+#
+# THE PIN FACTS (live-verified 2026-12-30):
+#   - manifest repo kernel_manifest-pantah branch 14 = commit
+#     c3abe6f2f370dc6b7a64a6ec234c15cdd3668b8e (the reproducible assembly).
+#   - kernel_gs branch 14 tip = 2a663ce25ef58a0061e917361c4375dc476476bd
+#     (the belt-and-suspenders pin; the manifest pins the remote default
+#     refs/heads/14 — the tip check runs post-sync).
+#   - BUILD ENTRY: build_cloudripper.sh (→ build.config.cloudripper:
+#     DEFCONFIG=cloudripper_gki_defconfig + cloudripper_gki.fragment,
+#     the slider class). The bluejay mixed-build lesson carries: the GKI
+#     PREBUILT artifacts are internal-only — the source-tree aosp/ mode
+#     is the route (decode the exact flag live at BUILD-1; the 5.10
+#     slider class predates kleaf — the shell build.config system).
+MANIFEST_URL=https://github.com/GrapheneOS-Archive/kernel_manifest-pantah
+MANIFEST_BRANCH=14
+MANIFEST_COMMIT=c3abe6f2f370dc6b7a64a6ec234c15cdd3668b8e
+DEVICE_REPO_COMMIT=2a663ce25ef58a0061e917361c4375dc476476bd
+BUILD_ENTRY=build_cloudripper.sh
