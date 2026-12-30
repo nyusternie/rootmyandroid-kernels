@@ -41,3 +41,22 @@ build host (remove-project + re-add with revision="refs/heads/15").
   factory image (the owner's device = GOS-signed; the init_boot/v3 class
   per the ledger plan) — EXPERIMENTAL label until the owner's device
   proves it (the RELEASE-LABELS law).
+
+## BUILD-1 attempts (the receipts, 2026-12-30)
+
+- **Attempt 1 (the pantah-14 + common-15 pairing)**: modpost failure —
+  vh_sched.ko undefined on __invalid_creds/creds_are_invalid (the
+  coherence gate working: the 14-era device tree vs the 15 common).
+- **Attempt 2 (the 15/15 re-pin, kernel_manifest-gs @ 15)**: the sync
+  completed (the survivor pins: kernel_common-5.10 @ 15 native; the
+  wlan pair + tangorpro @ 15-qpr2 via local_manifests); BUILD-1
+  re-fired via build_pantah.sh — **FAILED ON THE SAME SYMBOL PAIR**.
+  ⇒ The 14/15 mismatch was NOT the root cause. THE OPEN QUESTION: the
+  symbol provenance — creds_are_invalid = a GKI-base vendor-hook
+  export; the mixed build compiles the device kernel against the
+  aosp/kernel_common-5.10 @ 15 base's Module.symvers. Next: check
+  whether the base exports those symbols (grep the built symvers +
+  the common tree source), and try the source-tree/mixed-mode flags
+  (the bluejay mixed-build lesson: the internal-only prebuilts; the
+  use_source_tree_aosp class). Log: quasar /tmp/panther-build1c.log;
+  workspace /root/rootmyandroid-kernels/work/panther/kernel.
