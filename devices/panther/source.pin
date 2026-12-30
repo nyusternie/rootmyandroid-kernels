@@ -1,40 +1,29 @@
 # Source pin — panther (Pixel 7), GS201 Tensor G2, the 5.10 GKI class
-# PINNED 2026-12-30 after the source-availability research (below).
+# (GOS lineage) — RE-PINNED to the COHERENT 15 CLASS 2026-12-30.
 #
-# THE EOL WIPE (the research verdict, live-verified 2026-12-30): Google
-# DELETED the Pixel 7/7 Pro kernel branches — kernel/manifest carries NO
-# android-gs-panther/cheetah branches (felix/lynx/tangorpro survive;
-# panther/cheetah do NOT — the P7 series EOL'd mid-2025 and the branch
-# wipe followed). The Google-side source route is DEAD.
-#
-# THE GOS-ARCHIVE ROUTE (the way in): the owner's P7 runs GrapheneOS —
-# and the GrapheneOS-Archive org keeps the complete final sources:
-#   - kernel_manifest-pantah @ 14 (the P7's OWN manifest; 57 projects;
-#     "pantah"/"cloudripper" = the GS201 dev-platform names — the
-#     panther/cheetah class), pinned at the manifest HEAD below.
-#   - kernel_gs @ 14 — the kernel repo (5.10 slider class) WITH THE
-#     FULL PANTHER + CHEETAH DEVICE TREES IN-TREE
-#     (arch/arm64/boot/dts/google/gs201-panther-*.dts, gs201-cheetah-*.dts
-#     — NO separate device-config project needed; verified in the clone).
-#   - the AOSP side pinned at the TAG refs/tags/android-14.0.0_r0.64
-#     (tags survive the EOL branch wipe — reproducible).
-# The manifest's grapheneos remote (github.com/GrapheneOS/) redirects to
-# GrapheneOS-Archive (GitHub org-rename redirects work with repo sync).
+# THE COHERENCE LESSON (paid at BUILD-1): the first attempt paired the
+# pantah @ 14 manifest with kernel_common-5.10 @ 15 (the only surviving
+# branch) — and the build's strict symbol gate FAILED LOUDLY exactly as
+# designed: vh_sched.ko undefined on __invalid_creds/creds_are_invalid
+# (the 14-era device tree expects the 14-era common's vendor-hook
+# exports). THE FIX = THE NATIVE 15/15 PAIR: kernel_manifest-gs @ 15 —
+# the GOS-maintained FINAL 5.10 class, which pins kernel_common-5.10 @
+# 15 NATIVELY (no override) — and is ALSO the class the owner's phone
+# actually runs (the last GOS P7 release = the A15-QPR2 era: the kernel
+# must pair with the REAL vendor modules on the device, not the A14-era
+# ones).
 #
 # THE PIN FACTS (live-verified 2026-12-30):
-#   - manifest repo kernel_manifest-pantah branch 14 = commit
-#     c3abe6f2f370dc6b7a64a6ec234c15cdd3668b8e (the reproducible assembly).
-#   - kernel_gs branch 14 tip = 2a663ce25ef58a0061e917361c4375dc476476bd
-#     (the belt-and-suspenders pin; the manifest pins the remote default
-#     refs/heads/14 — the tip check runs post-sync).
-#   - BUILD ENTRY: build_cloudripper.sh (→ build.config.cloudripper:
-#     DEFCONFIG=cloudripper_gki_defconfig + cloudripper_gki.fragment,
-#     the slider class). The bluejay mixed-build lesson carries: the GKI
-#     PREBUILT artifacts are internal-only — the source-tree aosp/ mode
-#     is the route (decode the exact flag live at BUILD-1; the 5.10
-#     slider class predates kleaf — the shell build.config system).
-MANIFEST_URL=https://github.com/GrapheneOS-Archive/kernel_manifest-pantah
-MANIFEST_BRANCH=14
-MANIFEST_COMMIT=c3abe6f2f370dc6b7a64a6ec234c15cdd3668b8e
+#   - manifest: GrapheneOS-Archive/kernel_manifest-gs branch 15, HEAD
+#     9013286916154d558c0879002d698e9ebd9e3745 (kernel_common-5.10 @
+#     refs/heads/15 native; the AOSP side at refs/tags/android-15.0.0_r0.55).
+#   - kernel_gs @ 15 CARRIES THE FULL PANTHER DTS IN-TREE: 23
+#     gs201-panther-* files (verified in a sparse clone) + cheetah.
+#   - BUILD ENTRY: build_cloudripper.sh (unchanged — the slider class).
+#   - The EOL-wipe verdict (Google deleted the P7 sources; the GOS
+#     archive is the way in) stands — see device.md.
+MANIFEST_URL=https://github.com/GrapheneOS-Archive/kernel_manifest-gs
+MANIFEST_BRANCH=15
+MANIFEST_COMMIT=9013286916154d558c0879002d698e9ebd9e3745
 DEVICE_REPO_COMMIT=2a663ce25ef58a0061e917361c4375dc476476bd
 BUILD_ENTRY=build_cloudripper.sh
