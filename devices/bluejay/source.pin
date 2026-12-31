@@ -26,7 +26,8 @@
 #     the AVB chain — the redfin partition-footer law rides).
 MANIFEST_URL=https://android.googlesource.com/kernel/manifest
 MANIFEST_BRANCH=gs-android17-6.18-gs101
-# MANIFEST_COMMIT: pin post-sync at BUILD-1 (the branch tip moves; the
-# build book carries the verified commit).
+# MANIFEST_COMMIT: pinned 2026-12-31 (the A17 sync's RECORD MODE — the
+# branch tip at first successful sync; re-verified by fetch-gs.sh).
+MANIFEST_COMMIT=a3095c6d92b6afe4dd757c48f2ba0ade027a577f
 DEVICE_REPO_COMMIT=
 BUILD_ENTRY=build_slider.sh
