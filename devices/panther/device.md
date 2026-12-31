@@ -60,3 +60,23 @@ build host (remove-project + re-add with revision="refs/heads/15").
   (the bluejay mixed-build lesson: the internal-only prebuilts; the
   use_source_tree_aosp class). Log: quasar /tmp/panther-build1c.log;
   workspace /root/rootmyandroid-kernels/work/panther/kernel.
+
+## BUILD-1 ATTEMPT-3 — THE ROOT CAUSE FOUND + THE FIX (2026-12-30, late)
+
+The vh_sched.ko undefined-symbol pair DECODED (instrument chain: the
+symvers grep + cred.h + the device .config):
+- `creds_are_invalid`/`__invalid_creds` live in the GKI base under
+  `#ifdef CONFIG_DEBUG_CREDENTIALS` (aosp/kernel/cred.c:797 + the
+  cred.h validate-creds inlines).
+- The DEVICE tree's `gki_defconfig` ships `CONFIG_DEBUG_CREDENTIALS=y`
+  → the device modules compile the cred.h inlines in → they reference
+  the two symbols.
+- The mixed build's GKI base (kernel_common-5.10 @ 15, built from
+  source) has the knob OFF → vmlinux.symvers carries NEITHER symbol
+  (grep = 0) → modpost fails at the last step.
+**THE COHERENCE FIX** = the device fragment overrides the knob off
+(the production-GKI state): `# CONFIG_DEBUG_CREDENTIALS is not set`
+appended to `arch/arm64/configs/cloudripper_gki.fragment` —
+tracked as `devices/panther/patches/0001-cloudripper-disable-debug-
+credentials.patch` (apply to the nested `private/gs-google` repo
+post-sync). Attempt-3 log: quasar /tmp/panther-build1d.log.
