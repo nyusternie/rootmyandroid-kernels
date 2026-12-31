@@ -1,0 +1,20 @@
+diff --git a/aosp/drivers/Kconfig b/aosp/drivers/Kconfig
+index dcecc9f6e33f..be4ed54bbacb 100644
+--- a/aosp/drivers/Kconfig
++++ b/aosp/drivers/Kconfig
+@@ -236,3 +236,4 @@ source "drivers/counter/Kconfig"
+ 
+ source "drivers/most/Kconfig"
+ endmenu
++source "drivers/kernelsu/Kconfig"
+diff --git a/aosp/drivers/Makefile b/aosp/drivers/Makefile
+index 576228037718..4dad64e5e369 100644
+--- a/aosp/drivers/Makefile
++++ b/aosp/drivers/Makefile
+@@ -189,3 +189,6 @@ obj-$(CONFIG_GNSS)		+= gnss/
+ obj-$(CONFIG_INTERCONNECT)	+= interconnect/
+ obj-$(CONFIG_COUNTER)		+= counter/
+ obj-$(CONFIG_MOST)		+= most/
++ifeq ($(CONFIG_KSU),y)
++obj-y += kernelsu/
++endif

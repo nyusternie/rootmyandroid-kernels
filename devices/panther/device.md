@@ -80,3 +80,59 @@ appended to `arch/arm64/configs/cloudripper_gki.fragment` —
 tracked as `devices/panther/patches/0001-cloudripper-disable-debug-
 credentials.patch` (apply to the nested `private/gs-google` repo
 post-sync). Attempt-3 log: quasar /tmp/panther-build1d.log.
+
+## THE FULL RECIPE (as-built, 2026-12-31 — BUILD-7 GREEN, the KSU kernel)
+
+**THE MIXED-BUILD TRUTH (the big lesson of the night)**: the default
+pantah build = the MIXED mode — the GKI base Image = the PREBUILT at
+`prebuilts/boot-artifacts/kernel/Image.lz4` (Google's binary; OUR
+source built only the 243 device modules). The KSU can never ride a
+prebuilt. **THE SOURCE-BUILD SWITCH: `GKI_DEFCONFIG_FRAGMENT=<file>`**
+(the slider's own mechanism — sets MAKE_CORE_KERNEL=1 AND injects the
+fragment into the base config):
+
+```
+cd work/panther/kernel
+GKI_DEFCONFIG_FRAGMENT=$REPO/devices/panther/rma-ksu.fragment ./build_pantah.sh
+```
+
+Prerequisites (all tracked here):
+- patches 0001 (the DEBUG_CREDENTIALS coherence fix) + 0002 (the wlan
+  skip — the phone's stock vendor_boot wlan stays) applied to
+  private/gs-google post-sync;
+- patch 0003 (the aosp drivers/Makefile ifeq-guarded entry + the
+  Kconfig source line) applied to aosp post-sync;
+- `ln -s ../../KernelSU-Next/kernel aosp/drivers/kernelsu` (NOTE THE
+  DEPTH: TWO ups from aosp/drivers/ — one-up = the dangling symlink
+  that breaks make mrproper with a misleading "No such file" and a
+  false KSU-absent verdict);
+- KernelSU-Next v3.4.2 @ 4c706b5938665866ebe16944a481a7b91e3396af
+  fetched beside the workspace root + the Kbuild history-fetch
+  disabled (the pinned-version rule);
+- the guarded Makefile form is MANDATORY (`ifeq ($(CONFIG_KSU),y)`
+  obj-y) — the bare `obj-$(CONFIG_KSU)` breaks make mrproper.
+
+**Verdict chain (all verified on the artifact)**: base .config
+CONFIG_KSU=y; the vmlinux carries 430 "KernelSU" strings + all ten
+ksu_handle_* symbols (raw-byte grep — QUASAR HAS NO binutils: nm/strings
+are ABSENT, every strings-based check must use grep on the raw file);
+dist/Image.lz4 = sha-identical to the base's own build (21,124,928 B,
+sha256 6b67681f4a1d2e14951983f81b3ab6a488edf4ec638802ad8a9fd62683f38f72);
+243 device modules built against OUR base.
+
+**THE COMPOSE (the redfin partition-footer law)**: the GOS install zip
+(panther-install-2026122600.zip — the FULL fastboot image set, NOT a
+payload; the current GOS P7 build = ANDROID 17 userspace on the same
+5.10 GKI — android-info "require version-bootloader=cloudripper-17.0",
+boot header v4, kernel-only, ramdisk lives in init_boot): keep THEIR
+v4 header (patch only kernel_size @ offset 8) + THEIR last-64 AVB
+footer byte-identical + our Image.lz4 at page 2 + pad to the 64 MiB
+partition size. Composed: boot-panther-ours.img 67,108,864 B, sha256
+ab8d13bc52aac46fe6a7bce4b0a3221fdd76e06d29e6ea65daf5da98c064d387,
+roundtrip-parsed by the AOSP unpack_bootimg (hv=4, our size, os
+17.0.0/2026-12).
+
+**Flash scope**: boot ONLY (fastboot flash boot_<slot>); init_boot,
+vendor_boot, dtbo, the vendor partitions = all stay stock. The wlan
+module = the stock vendor_boot copy (the KMI-compatible base = the
+load test at first boot — the EXPERIMENTAL label governs).

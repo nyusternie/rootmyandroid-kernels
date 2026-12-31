@@ -1,0 +1,2 @@
+# RMA: KernelSU-Next v3.4.2 (the kprobe class; KPROBES+KALLSYMS are on in the GKI base)
+CONFIG_KSU=y
