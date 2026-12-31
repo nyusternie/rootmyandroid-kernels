@@ -1,0 +1,26 @@
+diff --git a/private/gs-google/Makefile.ext_modules.cloudripper b/private/gs-google/Makefile.ext_modules.cloudripper
+index d10f357a5..84a5c60a3 100644
+--- a/private/gs-google/Makefile.ext_modules.cloudripper
++++ b/private/gs-google/Makefile.ext_modules.cloudripper
+@@ -26,7 +26,8 @@ ext_modules += touch/focaltech/ft3658
+ ext_modules += touch/sec
+ ext_modules += touch/synaptics
+ ext_modules += wlan/wlan_ptracker
+-ext_modules += wlan/bcmdhd4389
++# RMA: removed — the stock vendor_boot wlan module stays in place; our build ships the boot kernel only
++# ext_modules += wlan/bcmdhd4389
+ ext_modules += video/gchips
+ 
+ # Add any modules which have their own UAPI headers to this list.  This will
+diff --git a/arch/arm64/configs/cloudripper_gki.fragment b/arch/arm64/configs/cloudripper_gki.fragment
+index f224ad6b2..ba717b5d0 100644
+--- a/arch/arm64/configs/cloudripper_gki.fragment
++++ b/arch/arm64/configs/cloudripper_gki.fragment
+@@ -176,3 +176,7 @@ CONFIG_VH_MID_CAPACITY_CPU=4
+ CONFIG_VH_MAX_CAPACITY_CPU=6
+ CONFIG_VH_HIGH_CAPACITY_CPU=4
+ CONFIG_VH_SCHED_CPU_NR=8
++
++# RMA: match the GKI base (production state) — the base does not export
++# creds_are_invalid/__invalid_creds, so the device must not reference them.
++# CONFIG_DEBUG_CREDENTIALS is not set
