@@ -167,3 +167,28 @@ tools/bootanim-gen-newrobot.py.
   ID) unblocks the download → the splice.
 - The flash/boot proof: a Pixel 6a in hand (none in the fleet).
 - The KSU manager pairing test (the (33306-5) contract) = at flash day.
+
+## 2026-12-31 — THE A17/6.18 ERA: BUILD-1 + BUILD-2 GREEN, the v26.12.31 EXPERIMENTAL RELEASE
+
+The A16/6.1 builds above are SUPERSEDED for the current firmware (the
+class shift — see source.pin + device.md's A17 recipe section).
+
+| # | Build | Result |
+|---|-------|--------|
+| A17-1 | virgin `bash build_slider.sh` (the gs-android17-6.18-gs101 sync, manifest a3095c6d) | **GREEN** — the base trim action ~15 min, 336 modules, dist at out/slider/dist, Image sha fa7e1f8c… |
+| A17-2 | + the KSU drop into common/ + the fragment attr | **FAILED at analysis**: `common_kernel() got unexpected keyword argument: defconfig_fragments (did you mean 'pre_defconfig_fragments'?)` |
+| A17-3 | the attr fixed → `pre_defconfig_fragments` | **GREEN** — the build action reads "(rma-ksu.fragment;trim)"; the base+KSU compiled; KSU rides clean on 6.18 (no ladder) |
+
+- The disk crisis: the sync+build hit 100%/0 bytes MID-BUILD-2; the
+  emergency reclaim (.repo 6.8G + the panther zip + the backup stage)
+  landed in time — the build survived (see device.md's disk-budget law).
+- The verify chain (raw-grep, no binutils on quasar): vmlinux
+  KernelSU = 430, ksu_handle_execveat = 8; Image.lz4 21,260,721 B sha
+  c48e1f1d…; 336 modules.
+- The compose: boot-bluejay-v26.12.31.img 67,108,864 B sha b8373041…
+  (the factory nested-zip boot.img + our kernel + their AVB footer).
+- **RELEASED**: rootmyandroid-bluejay-v26.12.31 — EXPERIMENTAL (the
+  second one; panther was first). The label comes off at the first
+  on-device verification.
+- The /kernels card: handed off to the web lane (the admin repo
+  HANDOFF-2026-12-31-web-bluejay-card.md — the ready-to-paste row).
