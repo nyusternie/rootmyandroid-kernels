@@ -2,13 +2,14 @@ diff --git a/kernel/infra/bootanim_redirect.c b/kernel/infra/bootanim_redirect.c
 index 9e3459f..600cd93 100644
 --- a/kernel/infra/bootanim_redirect.c
 +++ b/kernel/infra/bootanim_redirect.c
-@@ -23,6 +23,7 @@
+@@ -23,7 +23,8 @@
  #include <linux/rcupdate.h> /* 4.9 FBE: rcu_read_lock */
  #include <linux/sched.h>  /* 4.9 FBE: find_task_by_vpid */
  #include <linux/dcache.h>
 +#include <linux/delay.h> /* 4.9: msleep — the mount-wait retry */
  #include <linux/err.h>
  #include <linux/fcntl.h>
+ #include <linux/file.h> /* 4.9: fput lives here (4.19 reaches it via fs.h) */
  #include <linux/fs.h>
 @@ -40,7 +41,7 @@ static const char *const stock_animations[] = {
  };
