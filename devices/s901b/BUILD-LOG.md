@@ -58,3 +58,27 @@ descent law: banked in device.md.
 The EXPERIMENTAL release notes live in RELEASE-v27.01.01.md; the
 tag push fires the kernels CI — the publish rides the cleared
 window with the held commit stack.
+
+## BUILD-1 formal-baseline rebuild + the Proof-1 gate — CLOSED (2027-01-01)
+
+The mrproper that opened BUILD-2 had wiped BUILD-1's Module.symvers;
+the baseline was rebuilt for the formal Proof-1 ledger (the recipe is
+reproducible by construction — same tree, same container, the virgin
+config = stock + the one whitelist repoint; the KSU tree wiring is
+ifeq-gated on CONFIG_KSU so the virgin config alone builds virgin —
+no un-wiring needed, verified before firing).
+
+- Rebuild green: Image + artifacts at /root/work/s901b-firmware/
+  artifacts-build1/ (symvers, System.map, kernel.release, sha256s).
+- **FORMAL PROOF 1 (baseline vs BUILD-2 KSU): PASS** — baseline
+  9,794 exported symbols, KSU 9,796; additions 2 (both named:
+  register_five_tee_driver, unregister_five_tee_driver); removals 0;
+  CRC changes 0. The exported ABI is identical to stock + exactly
+  the KSU integration's two TEE-driver exports.
+- Proof 2 re-confirmed in the same run: 333 stock modules /
+  17,247 import-CRCs, all matching.
+- Container lesson (banked): `docker start` on an exited build
+  container RE-RUNS its original CMD — the concurrent-make ETXTBSY
+  ("Text file busy" on fixdep). The pattern: `docker run -d
+  ... sleep infinity` + `docker exec -d` — never docker-start a
+  container whose CMD is a build chain.
