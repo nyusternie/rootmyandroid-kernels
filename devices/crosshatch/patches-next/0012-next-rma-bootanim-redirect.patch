@@ -20,7 +20,7 @@ diff --git a/kernel/infra/bootanim_redirect.c b/kernel/infra/bootanim_redirect.c
 new file mode 100644
 --- /dev/null
 +++ b/kernel/infra/bootanim_redirect.c
-@@ -0,0 +1,118 @@
+@@ -0,0 +1,119 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
 + * RMA bootanimation open-redirect.
@@ -44,6 +44,7 @@ new file mode 100644
 +#include <linux/dcache.h>
 +#include <linux/err.h>
 +#include <linux/fcntl.h>
++#include <linux/file.h> /* 4.9: fput lives here (4.19 reaches it via fs.h) */
 +#include <linux/fs.h>
 +#include <linux/kernel.h>
 +#include <linux/path.h>

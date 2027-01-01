@@ -1,0 +1,60 @@
+diff --git a/kernel/manager/throne_tracker.c b/kernel/manager/throne_tracker.c
+index 90b1b99..ea76729 100644
+--- a/kernel/manager/throne_tracker.c
++++ b/kernel/manager/throne_tracker.c
+@@ -9,6 +9,10 @@
+ #include <linux/string.h>
+ #include <linux/types.h>
+ #include <linux/version.h>
++#include <linux/atomic.h> /* 4.9 FBE: cmpxchg publish */
++#include <linux/key.h>    /* 4.9 FBE: struct key, key_get/key_put */
++#include <linux/rcupdate.h> /* 4.9 FBE: rcu_read_lock */
++#include <linux/sched.h>  /* 4.9 FBE: find_task_by_vpid */
+ 
+ #include "policy/allowlist.h"
+ #include "manager/apk_sign.h"
+@@ -275,8 +279,44 @@ static bool is_uid_exist(uid_t uid, char *package, void *data)
+ 	return exist;
+ }
+ 
++/*
++ * 4.9 FBE (the crosshatch class): ksu_cred is copied from a
++ * kernel-thread context and has NO session keyring, so the fscrypt
++ * master-key request_key() during APK opens fails with -ENOKEY
++ * (-126) and every candidate verdicts 0. Userspace init (PID 1)
++ * holds the vold-installed fscrypt keys in its session keyring
++ * (every init child inherits it - that is why zygote/shell read
++ * APKs fine). Borrow that ring once: the ring object receives
++ * later key adds in place, so a very early scan may still miss,
++ * but every later scan finds the keys.
++ */
++static void ksu_grab_init_session_keyring(void)
++{
++	struct task_struct *init_t;
++	const struct cred *ic;
++	struct key *sk;
++
++	if (READ_ONCE(ksu_cred->session_keyring))
++		return;
++
++	rcu_read_lock();
++	init_t = find_task_by_vpid(1);
++	if (!init_t)
++		goto out;
++	ic = __task_cred(init_t);
++	sk = ic->session_keyring;
++	if (!sk)
++		goto out;
++	key_get(sk);
++	if (cmpxchg(&ksu_cred->session_keyring, NULL, sk))
++		key_put(sk); /* lost the race: another scan published first */
++out:
++	rcu_read_unlock();
++}
++
+ void track_throne(bool prune_only)
+ {
++	ksu_grab_init_session_keyring(); /* 4.9 FBE: reach the fscrypt keys */
+ 	mutex_lock(&throne_tracker_mutex);
+ 	const struct cred *old_cred = override_creds(ksu_cred);
+ 	struct file *fp = filp_open(SYSTEM_PACKAGES_LIST_PATH, O_RDONLY, 0);
