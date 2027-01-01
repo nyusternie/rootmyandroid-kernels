@@ -37,7 +37,16 @@ before it ever composes ours (`tools/mkbootimg-v3.py`).
 
 | Device | Source pin | Kernel | State |
 |---|---|---|---|
-| redfin (Pixel 5) | `android-msm-redfin-4.19-android11-qpr1` @ `11b713b` | 4.19 | **v0.1.0 attempt 1**: kernel BUILT (KernelSU v0.9.5 verified in-binary), packaged, flashed — boot bring-up in progress; stock rescue proven live. Log: `devices/redfin/BUILD-LOG.md` |
+| redfin (Pixel 5) | `android-msm-redfin-4.19-android14-release` @ `7b0944645172` | 4.19 | **v26.12.26 LIVE** — permanently rooted on our kernel (permanently-flashed, dual-reboot verified, the branded boot module). Log: `devices/redfin/BUILD-LOG.md` |
+| crosshatch (Pixel 3) | `android-msm-crosshatch-4.9-android12` @ `862f51ba` | 4.9 | **v26.12.27 LIVE** — built + KSU-Next-paired + root-proven on device. Log: `devices/crosshatch/BUILD-LOG.md` |
+| panther (Pixel 7) | `android13-5.10-panther` (GKI class) | 5.10 | **v26.12.31 EXPERIMENTAL LIVE** — built + ABI-gated, not yet booted on a device. Log: `devices/panther/` |
+| bluejay (Pixel 6a) | `android13-5.10-bluejay` (GKI class) | 5.10 | **v26.12.31 EXPERIMENTAL LIVE** — built + ABI-gated, not yet booted on a device. Log: `devices/bluejay/` |
+| s901b (Galaxy S22, Exynos) | WildKernels `SM-S908B-Oneui8` @ `55f35ada87e3` | 5.10.237 | **v27.01.01 STAGED** — the first Samsung lane: KSU kernel built, ABI gate PASS (333 stock modules / 17,247 import-CRCs), boot v4 composed; the release publishes at the next CI window. Log: `devices/s901b/BUILD-LOG.md` |
+
+The EXPERIMENTAL labels come off at each device's first on-device
+verification. `tools/mkbootimg-v3.py` composes the Pixel boot images;
+`tools/mkbootimg-v4.py` composes the Samsung v4 class (raw kernel,
+byte-identical stock ramdisk, the SEANDROID/AVB tail preserved).
 
 ## Layout
 
@@ -45,7 +54,7 @@ before it ever composes ours (`tools/mkbootimg-v3.py`).
 devices/<device>/   per-device dossier: source pins, config fragments,
                     patches, build logs, test records
 tools/              fetch.sh / integrate.sh / build.sh / package.sh +
-                    mkbootimg-v3.py — the pipeline stages (§5 of the plan)
+                    mkbootimg-v3/v4.py — the pipeline stages (§5 of the plan)
 kernel-su/          the KernelSU pin record
 docs/               the build book (feeds the public /kernels pages)
 work/               (gitignored) fetched sources + build output
