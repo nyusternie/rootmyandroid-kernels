@@ -41,7 +41,7 @@ before it ever composes ours (`tools/mkbootimg-v3.py`).
 | crosshatch (Pixel 3) | `android-msm-crosshatch-4.9-android12` @ `862f51ba` | 4.9 | **v26.12.27 LIVE** — built + KSU-Next-paired + root-proven on device. Log: `devices/crosshatch/BUILD-LOG.md` |
 | panther (Pixel 7) | `android13-5.10-panther` (GKI class) | 5.10 | **v26.12.31 EXPERIMENTAL LIVE** — built + ABI-gated, not yet booted on a device. Log: `devices/panther/` |
 | bluejay (Pixel 6a) | `android13-5.10-bluejay` (GKI class) | 5.10 | **v26.12.31 EXPERIMENTAL LIVE** — built + ABI-gated, not yet booted on a device. Log: `devices/bluejay/` |
-| s901b (Galaxy S22, Exynos) | WildKernels `SM-S908B-Oneui8` @ `55f35ada87e3` | 5.10.237 | **v27.01.01 STAGED** — the first Samsung lane: KSU kernel built, ABI gate PASS (333 stock modules / 17,247 import-CRCs), boot v4 composed; the release publishes at the next CI window. Log: `devices/s901b/BUILD-LOG.md` |
+| s901b (Galaxy S22, Exynos) | WildKernels `SM-S908B-Oneui8` @ `55f35ada87e3` | 5.10.237 | **v27.01.01 EXPERIMENTAL LIVE** — the first Samsung lane: KSU kernel built, ABI gate PASS (333 stock modules / 17,247 import-CRCs + the formal baseline parity), boot v4 composed; released 2027-01-01, never yet booted on a device. Log: `devices/s901b/BUILD-LOG.md` |
 
 The EXPERIMENTAL labels come off at each device's first on-device
 verification. `tools/mkbootimg-v3.py` composes the Pixel boot images;
