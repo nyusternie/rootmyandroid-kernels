@@ -55,11 +55,19 @@ def dump_modversions(ko, modprobe):
     imports = []
     for line in res.stdout.splitlines():
         line = line.strip()
-        if not line or "," not in line:
+        if not line:
             continue
-        crc, _, sym = line.partition(",")
+        # kmod 31 emits TAB-separated `0xCRC\tsymbol`; older kmod used a comma.
+        if "," in line:
+            crc, _, sym = line.partition(",")
+        else:
+            parts = line.split(None, 1)
+            if len(parts) != 2:
+                continue
+            crc, sym = parts
+        crc, sym = crc.strip(), sym.strip()
         if crc.startswith("0x"):
-            imports.append((crc.strip(), sym.strip()))
+            imports.append((crc, sym))
     return imports, res.returncode
 
 
