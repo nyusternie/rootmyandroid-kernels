@@ -179,3 +179,23 @@ with the container env `LD_LIBRARY_PATH=/opt/tc/clang/lib64`
   the Makefile wiring integrate.sh owns). The discipline: commit the
   base temp → apply the payload → diff → reset; or whole-file-section
   surgery leaving the other hunks machine-counted.
+- THE FPUT LAW (4.9, paid 2027-01-01): bootanim_redirect.c calls
+  fput() — on 4.9 it lives in <linux/file.h> (4.19 reaches it via
+  fs.h). The fix once existed only as an in-tree edit while patch
+  0012 shipped the bug; the pristine-fetch integrate re-applied the
+  buggy patch and the driver's PHASE-1 compile caught it
+  (`implicit declaration of 'fput'`). 0012 now carries the include;
+  0014's hunk-1 context carries the line too.
+- THE CHAIN-WHOLE LAW (born 2027-01-01): the patch chain is a
+  sequence-sensitive whole — editing an early patch (0012) can break
+  a later patch's context (0014's fcntl.h+fs.h adjacency). ANY patch
+  edit re-runs the full pristine-fetch integrate. And apply-green ≠
+  compile-green: the integrate gate proves application only; the
+  recipe-repair ritual adds a targeted KSU-object compile before a
+  build slot burns.
+- 0010-next-fbe-session-keyring is COMMITTED (2027-01-01) — it once
+  existed only as an untracked file on the build host, never in the
+  repo: the chain applied 13 patches while the repo carried 12. The
+  chain of record: next-repo 0002/0005/0006/0008/0010/0012/0013/0014
+  (glob order) + kernel-repo 0001/0003/0004/0007/0011 = 13, all
+  pristine-fetch-proven together.

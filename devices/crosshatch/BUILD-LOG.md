@@ -473,3 +473,37 @@ context=u:r:ksu:s0.
   The notes carry the corrected display string
   (Working — Version v26.12.27-pixel3 (33306-5)) + both shas.
   **DEVICE #2: ROOT, MANAGER, DISPLAY, BRANDED BOOT, PUBLISHED.**
+
+## THE ABI-GATE RETROFIT — DRIVER v2: THE FPUT FAILURE → RECIPE REPAIRS #2/#3 → COMPILE-PROVEN (2027-01-01)
+
+The 7WayneLee-class ABI/CRC gate retrofit for BOTH legacy devices
+(crosshatch + redfin), driven by the v2 script (stock-baseline vs
+ours interface compare = Proof-1; the vendor-module import-CRC audit
+= Proof-2):
+
+- **PHASE-1 (crosshatch ours) FAILED at 3.5 min:**
+  `implicit declaration of function 'fput'` in
+  drivers/kernelsu/infra/bootanim_redirect.c — the 4.9 fix (fput
+  lives in `<linux/file.h>`; 4.19 reaches it via fs.h) had been made
+  in-tree but never carried by patch 0012. The pristine-fetch
+  integrate had re-applied the buggy patch — **apply-green ≠
+  compile-green** (the integrate gate proves application only).
+- **The recipe repairs (all committed + pushed):**
+  - 0012 gains the `#include <linux/file.h>` line (machine-counted
+    hunk-header bump 118 → 119).
+  - **0010-next-fbe-session-keyring RECOVERED + committed** — it had
+    existed only as an untracked file on the build host, never in the
+    repo: the chain applied 13 patches while the repo carried 12 (the
+    recipe hole, closed).
+  - 0014 hunk-1 context gains the same file.h line — the 0012 edit
+    broke the fcntl.h+fs.h adjacency the re-minted 0014 anchored on;
+    **the full pristine-fetch integrate caught it on the re-run**
+    (the gate doing exactly its job). Pure context insertion, zero
+    semantic change.
+- **THE DEFINITIVE INTEGRATE (fresh KSU-Next fetch @ the pin, both
+  KSU dirs wiped): 100% GREEN — all 13 patches apply in glob order.**
+- **DRIVER v2 RE-FIRED (21:14:59Z): the fput fix COMPILE-PROVEN** —
+  bootanim_redirect.o builds clean, zero errors in the log, the build
+  past the kernelsu→leds descent that killed the prior run. Then the
+  long phases: crosshatch ours Image → Proof-1 → redfin baseline2 +
+  ours2 (+ the 329-module Proof-2) → the full two-proof gate.
