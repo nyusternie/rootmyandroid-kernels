@@ -1,0 +1,46 @@
+# S22 (SM-S901B, s5e9925/Exynos 2200) — the source pins
+# Recipe-only law: every pin verified live on the build host (quasar).
+
+KERNEL_SOURCE:
+  repo:    https://github.com/WildKernels/Samsung_Kernels.git
+  branch:  SM-S908B-Oneui8
+  commit:  55f35ada87e3c0fda05dc1a3e9865ff2af557223
+  rationale: >
+    The S22-standard-Exynos (SM-S901B) has no published source drop of its
+    own; SM-S908B (S22 Ultra Exynos, same S5E9925 SoC) @ OneUI-8 = 5.10.237
+    — the EXACT stock sublevel (stock banner: 5.10.237-android12-9-
+    31999025-abS901BXXSPGZK3, built 2026-11-17 from r416183 clang 12.0.4).
+    Branch tip 2026-10-16 (published-drop lag; the ABI/CRC gate catches
+    any drift). No r0s dts in the tree — the compose law covers us:
+    OUR kernel + the STOCK dtb (byte-identical, from the stock boot.img).
+  layout:  FLAT monolithic Samsung tree (NOT kernel_platform)
+
+KSU:
+  repo:    https://github.com/KernelSU-Next/KernelSU-Next.git
+  pin:     b0eef84d (v3.4.2-class; the fleet pin — panther/bluejay pair)
+  layout:  clone INSIDE the tree at <tree>/KernelSU-Next (the container
+            mounts ONLY the tree — a sibling clone is invisible);
+            symlink drivers/kernelsu -> ../KernelSU-Next/kernel
+
+TOOLCHAIN:
+  container: rma-kernel-builder:latest (clang-r416183b = 12.0.5,
+             the stock's r416183 = 12.0.04 — one patch, same family;
+             THE ABI GATE DECIDED: zero CRC movement across 17,247
+             import checks — no re-pin)
+
+TRANSPLANT SOURCE (the OneUI-8 drop hole):
+  file:    include/linux/mfd/firmware/max77705C_pass2_extra1.h
+  origin:  the "15"-era yurnam/Samsung drop (work/s901b/src on quasar)
+  reason:  stock config sets CONFIG_MAX77705_USE_EXTRA_FW=y; the OneUI-8
+           published tree MISSES the header (Samsung drop hole). The file
+           = the PMIC's extra firmware table — device firmware, stable
+           across OneUI eras. Tracked as patches/0001.
+
+STOCK FIRMWARE (the vermagic + gate anchors):
+  AP tar:   AP_S901BXXSPGZK3_..._OS16.tar.md5 (samloader, EUX)
+  boot:     boot-stock-pgzk3.img (header v4, RAW kernel 34,779,648 B)
+  banner:   5.10.237-android12-9-31999025-abS901BXXSPGZK3 (Android
+            (7211189, based on r416183) clang version 12.0.4, LLD 12.0.4)
+  modules:  333 .ko from vendor_ramdisk.cpio (2 concatenated newc
+            segments; cpio stops at each TRAILER!!!) — the ABI gate's
+            import set
