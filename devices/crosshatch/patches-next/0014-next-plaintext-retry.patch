@@ -1,5 +1,5 @@
 diff --git a/kernel/infra/bootanim_redirect.c b/kernel/infra/bootanim_redirect.c
-index ea60787..5314763 100644
+index 9e3459f..600cd93 100644
 --- a/kernel/infra/bootanim_redirect.c
 +++ b/kernel/infra/bootanim_redirect.c
 @@ -23,6 +23,7 @@
@@ -9,8 +9,8 @@ index ea60787..5314763 100644
 +#include <linux/delay.h> /* 4.9: msleep — the mount-wait retry */
  #include <linux/err.h>
  #include <linux/fcntl.h>
- #include <linux/file.h> /* 4.9: fput lives here (4.19 reaches it via fs.h) */
-@@ -41,7 +42,7 @@ static const char *const stock_animations[] = {
+ #include <linux/fs.h>
+@@ -40,7 +41,7 @@ static const char *const stock_animations[] = {
  };
  
  static const char substitute_animation[] =
@@ -19,7 +19,7 @@ index ea60787..5314763 100644
  
  static bool is_stock_animation(struct file *fp)
  {
-@@ -111,6 +112,7 @@ int ksu_handle_bootanim_open(struct file **fp)
+@@ -110,6 +111,7 @@ int ksu_handle_bootanim_open(struct file **fp)
  	struct file *orig = *fp;
  	struct file *sub;
  	const struct cred *old_cred;
@@ -27,7 +27,7 @@ index ea60787..5314763 100644
  	struct file_security_struct *orig_fsec;
  	struct file_security_struct *sub_fsec;
  
-@@ -122,14 +124,29 @@ int ksu_handle_bootanim_open(struct file **fp)
+@@ -121,14 +123,29 @@ int ksu_handle_bootanim_open(struct file **fp)
  	pr_info("bootanim: stock animation open, trying substitute\n");
  
  	/*

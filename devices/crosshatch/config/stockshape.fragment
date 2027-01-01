@@ -1,0 +1,13 @@
+# stockshape.fragment — crosshatch (Pixel 3) BASELINE config fragment
+# (2027-01-01, the ABI-gate retrofit): the SHIPPED recipe's fragment
+# (ksu-stockshape.fragment) MINUS the KSU-Next delta — the virgin
+# baseline for the formal Proof-1 exported-parity gate (the S22
+# build1-vs-build2 class; redfin's test-stockshape.fragment is the
+# same role). Rides ON TOP of b1c1_defconfig. The KSU lines are the
+# ONLY delta between this and the shipped fragment — the vermagic
+# trick + LOCALVERSION_AUTO-off + TRIM-off stay identical so the
+# comparison isolates exactly the KSU integration's exported-ABI
+# effect.
+CONFIG_LOCALVERSION="-g862f51bac900-ab7613625"
+# CONFIG_LOCALVERSION_AUTO is not set
+# CONFIG_TRIM_UNUSED_KSYMS is not set
