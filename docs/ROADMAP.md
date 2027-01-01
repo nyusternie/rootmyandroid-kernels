@@ -1,5 +1,27 @@
 # Roadmap — the RMA kernel program
 
+## The fleet queue (2027-01-01)
+
+**In flight — the S22 family completion (Samsung, s5e9925):** the
+S901B recipe extends to the S22 Ultra (SM-S908B) + the S22+
+(S906B). Verified live via samloader: ALL THREE EUX models are on
+the SAME OneUI-8 firmware generation (`*XXSPGZK3`) — the same
+5.10.237 source pin, toolchain, ABI-gate discipline, and flash
+path (Master Key). Per-device work = the stock AP tar (boot image,
+ramdisk, dtb, IKCONFIG, vermagic) + the config; the build+gate+
+release recipe is the S901B's unchanged.
+
+**On deck — the Xiaomi lane, first device the 12T Pro (diting):**
+the next MANUFACTURER lane. Demand-proven (a real, engaged user of
+this exact model), the guides/device surfaces already live. It is
+a new SoC class (MediaTek Dimensity 9000, HyperOS boot chain) — a
+research pass (GPL source availability, the MTK quirks, the
+Mi-Unlock ladder) precedes any build, per the S22-lane precedent.
+
+**Parked on flash-days (built + ABI-gated, awaiting devices):**
+panther (Pixel 7) + bluejay (Pixel 6a) — the owner's unlock/wipe
+decisions, no build work remaining.
+
 ## The manager absorption (owner ruling 2026-12-27)
 
 **The destination:** the Root My Android mobile app eventually provides
