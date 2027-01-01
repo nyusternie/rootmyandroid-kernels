@@ -22,6 +22,35 @@ Mi-Unlock ladder) precedes any build, per the S22-lane precedent.
 panther (Pixel 7) + bluejay (Pixel 6a) — the owner's unlock/wipe
 decisions, no build work remaining.
 
+## Banked tools for stubborn trees (owner order 2027-01-01: "YES! DEFINITELY BANK!")
+
+Two methods from the generic-CI review (the Apache-2.0 reference
+action repos; reference-clean, method only — we mint our own):
+
+1. **THE COCCI HOOK-INJECTION FALLBACK CLASS.** When a new tree
+   resists per-tree manual-hook patch minting (the Xiaomi lane is the
+   named candidate — a new SoC class), the fallback = coccinelle
+   SEMANTIC patches: pattern rules that insert the `ksu_handle_*`
+   manual-hook calls into any tree, whatever its local shape. The
+   reference class (a community action) injects the same 7 call
+   sites we hook (fs/exec.c, fs/open.c, fs/stat.c,
+   drivers/input/input.c, fs/read_write.c, fs/devpts/inode.c,
+   drivers/tty/pty.c) and then RUNS A BUILD-TIME ASSERTION that
+   throws when a hook file carries no injected symbol — the
+   did-it-land check is the part worth copying as a gate. Contract:
+   the pinned per-tree patch set remains the PRIMARY recipe class
+   (auditable, pristine-fetch-proven); the cocci route is the
+   rescue for trees that defeat minting. We write our own .cocci
+   rules — the method is the reference, not the files.
+
+2. **CONFIG-FROM-BOOT (extract-ikconfig).** When a tree ships no
+   usable in-tree defconfig, the defconfig can be EXTRACTED from a
+   stock boot image (`scripts/extract-ikconfig`, present in most
+   trees) — requires the stock kernel to have been built with
+   CONFIG_IKCONFIG. Never needed yet (every fleet device ships an
+   in-tree config: redbull, b1c1, the GKI/s901b configs); banked
+   for exotic future devices — the device-scout law's harder cases.
+
 ## The manager absorption (owner ruling 2026-12-27)
 
 **The destination:** the Root My Android mobile app eventually provides
