@@ -362,3 +362,49 @@ admin plan §23-era session banks):
   borrow-on-demand 0013, the plaintext+retry 0014 — the /data-mount
   race t=5.0s measured live). THE FLEET: both devices on the uniform
   vehicle, both releases live.
+
+## THE RETROFIT v2→v3 ARC — PHASE-1 PASS, THE MULTI-REPO TRUTH, THE BASELINE TAINT, THE RE-FIRE (2027-01-02)
+
+**PHASE-1 (crosshatch) CLOSED at 21:45:24Z:** ours DONE + **ABI GATE
+rc=0** — "EXPORTED-SYMBOL PARITY: baseline 10892 symbols, ours 10892;
+ABI GATE: PASS" (work/crosshatch/gate.log). The fput repair +
+recipe repairs #2/#3 carried through the full build and the gate.
+
+**PHASE-2 failed twice, two INDEPENDENT root causes found + fixed:**
+
+1. **THE MULTI-REPO KERNEL TRUTH.** The redfin tree is NOT one repo:
+   the kernel manifest overlays ~14 companion repos into it
+   (techpack/camera ← msm-extra/camera-kernel, techpack/audio ←
+   msm-extra, + dataipa/display/video; the wlan/touch/data modules
+   in msm-google-modules/). Our fetch pulled the kernel repo only —
+   the in-tree techpack/stub carries Image-only builds, and the
+   FIRST modules build hit it: `vd6281_module.c:33: fatal error:
+   'media/cam_sensor.h' file not found` (the module's Makefile -I
+   points at techpack/camera/include/uapi, which only exists with
+   the companion overlay). Fix: `devices/redfin/techpacks.pin` (the
+   5 techpack companions @ their android14-release branch HEADs,
+   sha-pinned) + fetch.sh companion-overlay support (any device
+   with a techpacks.pin; the techpack Kbuild wiring is WILDCARD —
+   any dir dropped into techpack/ builds).
+
+2. **THE BASELINE TAINT (caught BEFORE any gate ran — the vd6281
+   error was the accidental savior).** build.sh is the OURS builder:
+   it ASSERTS CONFIG_KSU=y (its fail-fast gate) — and the KSU
+   Kconfig is `default y` — so v2's baseline2 had CONFIG_KSU=y in
+   the BASELINE config: Proof-1 would have compared KSU-vs-KSU, a
+   guaranteed meaningless PASS. Fix: the BASELINE PURITY lines in
+   test-stockshape.fragment (`# CONFIG_KSU is not set` + the manual
+   hook) + the baseline build runs under build.sh's own
+   ALLOW_ROOTLESS class (the documented KSU-less rung; "never ship
+   an ALLOW_ROOTLESS build" — the baseline is never shipped, it is
+   the gate's reference half) + the v3 driver ASSERTS KSU OFF on
+   the baseline and KSU ON on the ours side (the inverse-taint
+   gate, both phases).
+
+**The v3 driver** (PHASE-1 skip-guard: the crosshatch gate receipt
+in the state log short-circuits the rebuild; the two config asserts;
+otherwise the v2 chain verbatim) fired 18:12:36Z — PHASE-1 SKIP ✓,
+PHASE-2 baseline2 building. The external-module companions
+(wlan/touch/data-kernel) are NOT fetched yet — deferred until the
+gate reports which stock-module imports reference symbols outside
+our symvers (scope empirically; extend only if flagged).
