@@ -22,6 +22,31 @@ Mi-Unlock ladder) precedes any build, per the S22-lane precedent.
 panther (Pixel 7) + bluejay (Pixel 6a) — the owner's unlock/wipe
 decisions, no build work remaining.
 
+**Queued — the catalog adds (owner approvals 2027-01-01, from the
+KernelSU unofficially-supported-devices catalog review — 106 entries
+parsed; the list itself is archived/dead since KSU v1.0 dropped
+non-GKI, which makes the whole segment orphaned ground):**
+
+1. **alioth (Poco F3 / Redmi K40 / Mi 11X) + munch (Poco F4 /
+   Redmi K40S) — the strongest pair on the page** (six maintainers
+   each ship them — the most-demanded devices in the catalog). Both
+   sm8250 / kernel 4.19 = the redfin-proven era; one research pass
+   covers the pair. Brand note: Redmi and Poco are Xiaomi's sub-
+   brands — Redmi K40 and Poco F3 are the SAME device (one codename,
+   one kernel; Redmi = CN market name, Poco = global).
+2. **vili (Mi 11T Pro, sm8350, kernel 5.4)** — the last pre-GKI
+   generation; two maintainers on the page ship it.
+3. **A52s 5G (a52sxq) + A52 4G (a52q) — the Samsung ascendia pair
+   (sm7325/sm7125, kernel 5.4)** — queued BEHIND the S22 family
+   completion; the A52 line = one of Samsung's best-selling series
+   ever; the whole Samsung lane (Knox, AP-tar, Master Key) applies.
+
+All four ride the standard entry gates: the live-source check (the
+catalog is archival — linked repos may be dead), pinned sources,
+research pass first (the diting Xiaomi research banks the Mi-Unlock
+ladder for alioth/munch/vili too), and the Tier-B-unverified class
+until each device's first on-device verification.
+
 ## Banked tools for stubborn trees (owner order 2027-01-01: "YES! DEFINITELY BANK!")
 
 Two methods from the generic-CI review (the Apache-2.0 reference
