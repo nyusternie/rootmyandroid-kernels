@@ -1,0 +1,5 @@
+techpack/camera|https://android.googlesource.com/kernel/msm-extra/camera-kernel|android-msm-redbull-4.19-android14-release|81d1b63026d15e91768527b862ff0becbf900663
+techpack/audio|https://android.googlesource.com/kernel/msm-extra|android-msm-redbull-4.19-android14-release|e867414fa42b483659dd56e5d4f0e6d4f1a5bb9d
+techpack/dataipa|https://android.googlesource.com/kernel/msm-extra/dataipa|android-msm-redbull-4.19-android14-release|7063b704d5f99d7a8de5cedb490270b1ee8102c4
+techpack/display|https://android.googlesource.com/kernel/msm-extra/display-drivers|android-msm-redbull-4.19-android14-release|ca74909cd98764454a2dacf784cda119c45a7f4c
+techpack/video|https://android.googlesource.com/kernel/msm-extra/video-driver|android-msm-redbull-4.19-android14-release|44b578f70256623c159580af17452851fba976d8

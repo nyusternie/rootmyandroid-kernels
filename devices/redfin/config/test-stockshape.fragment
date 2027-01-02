@@ -34,3 +34,12 @@ CONFIG_GENERIC_COMPAT_VDSO=y
 # silently). pl011 = a diagnostic knob for the oracle (the shippable
 # kernel reverts to the stock shape verbatim).
 CONFIG_SERIAL_AMBA_PL011=y
+
+# BASELINE PURITY — the KSU Kconfig is default y when its files sit in
+# the tree (the integrate leaves them there for the ours build); the
+# BASELINE must never enable it or Proof-1 compares KSU-vs-KSU (the
+# v2 catch at the 22:05Z baseline2 failure: default-y had turned the
+# baseline config into a KSU build — the module compile error was the
+# accidental savior that stopped a tainted gate).
+# CONFIG_KSU is not set
+# CONFIG_KSU_MANUAL_HOOK is not set

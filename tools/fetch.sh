@@ -29,3 +29,26 @@ if [ "$ACTUAL" != "$UPSTREAM_COMMIT" ]; then
   exit 1
 fi
 echo ">> $DEVICE source at pinned commit $UPSTREAM_COMMIT ✓"
+
+# Companion overlays (the multi-repo kernel truth: Pixel-era qcom trees
+# split the techpacks + module dirs into their own pinned repos — the
+# kernel MANIFEST overlays them into the tree; the in-tree stub only
+# carries the Image-only build. The modules build needs the real ones.
+# devices/$DEVICE/techpacks.pin, one row per repo: relpath|url|branch|commit).
+TP="$HERE/devices/$DEVICE/techpacks.pin"
+if [ -f "$TP" ]; then
+  while IFS='|' read -r REL URL BRANCH COMMIT; do
+    case "$REL" in ''|'#'*) continue;; esac
+    if [ -d "$WORK/src/$REL/.git" ]; then
+      ( cd "$WORK/src/$REL" && [ "$(git rev-parse HEAD)" = "$COMMIT" ] ) \
+        || { echo "!! companion $REL drifted from pin $COMMIT" >&2; exit 1; }
+    else
+      echo ">> cloning companion $REL (branch $BRANCH, pin $COMMIT)"
+      git clone --depth 1 --single-branch --branch "$BRANCH" \
+        "$URL" "$WORK/src/$REL"
+      ( cd "$WORK/src/$REL" && [ "$(git rev-parse HEAD)" = "$COMMIT" ] ) \
+        || { echo "!! companion $REL head != pin $COMMIT — repin deliberately" >&2; exit 1; }
+    fi
+    echo ">> companion $REL at pinned commit $COMMIT ✓"
+  done < "$TP"
+fi
